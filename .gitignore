@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Artefakte
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Betriebsdaten
+.env
+deploy/.env
+
+# System
+.DS_Store

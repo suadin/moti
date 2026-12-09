@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">moti</string>
+    <string name="widget_label">moti – Kalorien</string>
+    <string name="widget_description">Essen und Aktivität mit einem Tipp eintragen</string>
+</resources>
