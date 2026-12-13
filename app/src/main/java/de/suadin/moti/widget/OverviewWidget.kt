@@ -15,7 +15,6 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -34,15 +33,17 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import de.suadin.moti.MotiApplication
-import de.suadin.moti.data.LogEntry
 import de.suadin.moti.domain.DAILY_TARGET_KCAL
+import de.suadin.moti.domain.KCAL_PER_KG
 import de.suadin.moti.domain.burnKcal
 import de.suadin.moti.domain.fluidBonusOverDays
+import de.suadin.moti.domain.formatKg
 import de.suadin.moti.domain.intakeKcal
 import de.suadin.moti.domain.periodStats
+import de.suadin.moti.domain.startOfTodayMillis
 import de.suadin.moti.ui.MainActivity
 
-/** Übersichts-Widget (2×1, skalierbar bis 4×1): Tacho für Tag, Woche oder Monat. */
+/** Übersichts-Widget (2×1 bzw. 4×2): Halbkreis-Tacho für Tag, Woche oder Monat. */
 class OverviewWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -50,69 +51,58 @@ class OverviewWidget : GlanceAppWidget() {
         val entries = repository.allEntries()
         val now = System.currentTimeMillis()
 
-        val density = context.resources.displayMetrics.density
-        val size = GlanceAppWidgetManager(context).getAppWidgetSizes(id).firstOrNull()
-        val widthPx = ((size?.width?.value ?: 120f) * density).toInt()
-        val heightPx = ((size?.height?.value ?: 60f) * density).toInt()
-
-        val today = entries.filter { it.timestamp >= de.suadin.moti.domain.startOfTodayMillis(now) }
-        val dayGauge = GaugeRenderer.render(
-            target = DAILY_TARGET_KCAL,
-            intake = intakeKcal(today),
-            burn = burnKcal(today),
-            waterBonus = fluidBonusOverDays(entries, 1, now),
-            widthPx = widthPx,
-            heightPx = heightPx,
+        val today = entries.filter { it.timestamp >= startOfTodayMillis(now) }
+        val day = GaugeView(
+            gauge = GaugeRenderer.render(
+                target = DAILY_TARGET_KCAL,
+                intake = intakeKcal(today),
+                burn = burnKcal(today),
+                waterBonus = fluidBonusOverDays(entries, 1, now),
+            ),
+            kg = sustainableKg(intakeKcal(today), burnKcal(today), fluidBonusOverDays(entries, 1, now), 1),
         )
+        val week = periodView(entries, 7, now)
+        val month = periodView(entries, 28, now)
 
         provideContent {
             val period = currentState<Preferences>()[periodKey] ?: "day"
             when (period) {
-                "week" -> {
-                    val stats = periodStats(entries, 7, now)
-                    renderPeriod("Woche", 7, stats, widthPx, heightPx)
-                }
-                "month" -> {
-                    val stats = periodStats(entries, 28, now)
-                    renderPeriod("Monat", 28, stats, widthPx, heightPx)
-                }
-                else -> GaugeContent("Tag", dayGauge)
+                "week" -> week?.let { GaugeContent("Woche", it) } ?: InsufficientContent("Woche")
+                "month" -> month?.let { GaugeContent("Monat", it) } ?: InsufficientContent("Monat")
+                else -> GaugeContent("Tag", day)
             }
         }
     }
 
-    @Composable
-    private fun renderPeriod(
-        label: String,
+    private fun periodView(
+        entries: List<de.suadin.moti.data.LogEntry>,
         days: Int,
-        stats: de.suadin.moti.domain.PeriodStats?,
-        widthPx: Int,
-        heightPx: Int,
-    ) {
-        if (stats == null) {
-            InsufficientContent(label)
-        } else {
-            GaugeContent(
-                label,
-                GaugeRenderer.render(
-                    target = DAILY_TARGET_KCAL * days,
-                    intake = stats.intake,
-                    burn = stats.burn,
-                    waterBonus = stats.waterBonus,
-                    widthPx = widthPx,
-                    heightPx = heightPx,
-                ),
-            )
-        }
+        now: Long,
+    ): GaugeView? {
+        val stats = periodStats(entries, days, now) ?: return null
+        return GaugeView(
+            gauge = GaugeRenderer.render(
+                target = DAILY_TARGET_KCAL * days,
+                intake = stats.intake,
+                burn = stats.burn,
+                waterBonus = stats.waterBonus,
+            ),
+            kg = sustainableKg(stats.intake, stats.burn, stats.waterBonus, days),
+        )
     }
+
+    private fun sustainableKg(intake: Int, burn: Int, waterBonus: Int, days: Int): Double =
+        (intake - burn - waterBonus - DAILY_TARGET_KCAL * days) / KCAL_PER_KG
 
     companion object {
         val periodKey = stringPreferencesKey("moti_overview_period")
     }
 }
 
+private class GaugeView(val gauge: android.graphics.Bitmap, val kg: Double)
+
 @Composable
-private fun GaugeContent(label: String, gauge: android.graphics.Bitmap) {
+private fun GaugeContent(label: String, view: GaugeView) {
     val context = LocalContext.current
     Column(
         modifier = GlanceModifier
@@ -143,10 +133,29 @@ private fun GaugeContent(label: String, gauge: android.graphics.Bitmap) {
             )
         }
         Image(
-            provider = ImageProvider(gauge),
+            provider = ImageProvider(view.gauge),
             contentDescription = "Tacho: noch verfügbare Kalorien",
-            modifier = GlanceModifier.fillMaxSize(),
+            modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
             contentScale = ContentScale.Fit,
+        )
+        KgLine(view.kg)
+    }
+}
+
+@Composable
+private fun KgLine(kg: Double) {
+    val color = when {
+        kg > 0.0001 -> ColorProvider(day = Color(0xFFD32F2F), night = Color(0xFFEF5350))
+        kg < -0.0001 -> ColorProvider(day = Color(0xFF2E7D32), night = Color(0xFF66BB6A))
+        else -> ColorProvider(day = Color(0xFF8A7F72), night = Color(0xFFB0A69A))
+    }
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
+    ) {
+        Text(
+            text = formatKg(kg),
+            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color),
         )
     }
 }

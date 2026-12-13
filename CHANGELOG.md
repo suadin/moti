@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.6.2 – 13.12.2026
+
+- Tacho wieder für 2×1/4×2 optimiert, Zeiger länger.
+- Widget-Zahlen aktualisieren sich jetzt auch nach Rückgängig.
+- Langes Drücken auf ein Feld nimmt den letzten Eintrag zurück.
+- Unter dem Tacho: Kilos zugenommen (rot) bzw. abgenommen (grün).
+
 ## 0.6.1 – 13.12.2026
 
 - Zeiger ragt jetzt deutlich über den Bogen.

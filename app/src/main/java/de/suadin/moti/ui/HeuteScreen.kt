@@ -1,7 +1,8 @@
 package de.suadin.moti.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,9 +25,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import android.widget.Toast
 import de.suadin.moti.data.EntryType
 import de.suadin.moti.data.LogEntry
 import de.suadin.moti.data.Preset
@@ -55,6 +58,12 @@ fun HeuteScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val todayFluid = remember(todayEntries) { fluidMl(todayEntries) }
     val todayCounts = remember(todayEntries) { todayEntries.groupingBy { it.name }.eachCount() }
 
+    val context = LocalContext.current
+    val undo: (Preset) -> Unit = { preset ->
+        viewModel.undoByName(preset.name)
+        Toast.makeText(context, "${preset.name} zurückgenommen", Toast.LENGTH_SHORT).show()
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -64,20 +73,21 @@ fun HeuteScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
         entries.firstOrNull()?.let { last ->
             item { UndoCard(entry = last, onUndo = { viewModel.deleteEntry(last.id) }) }
         }
+        item { LongPressHint() }
 
         item { SectionLabel("Essen") }
         items(presets.filter { it.type == EntryType.ESSEN }.chunked(2)) { row ->
-            PresetRow(row, todayCounts, viewModel::log)
+            PresetRow(row, todayCounts, viewModel::log, undo)
         }
 
         item { SectionLabel("Aktivität") }
         items(presets.filter { it.type == EntryType.AKTIVITAET }.chunked(2)) { row ->
-            PresetRow(row, todayCounts, viewModel::log)
+            PresetRow(row, todayCounts, viewModel::log, undo)
         }
 
         item { SectionLabel("Flüssigkeit", hint = "Ziel ${formatVolume(FLUID_GOAL_ML)}") }
         items(presets.filter { it.type == EntryType.FLUID }.chunked(2)) { row ->
-            PresetRow(row, todayCounts, viewModel::log)
+            PresetRow(row, todayCounts, viewModel::log, undo)
         }
 
         item { Spacer(Modifier.height(8.dp)) }
@@ -158,10 +168,21 @@ private fun UndoCard(entry: LogEntry, onUndo: () -> Unit) {
 }
 
 @Composable
+private fun LongPressHint() {
+    Text(
+        text = "Feld lange drücken nimmt den letzten Eintrag zurück.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
+}
+
+@Composable
 private fun PresetRow(
     row: List<Preset>,
     counts: Map<String, Int>,
     onLog: (Preset) -> Unit,
+    onUndo: (Preset) -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -172,6 +193,7 @@ private fun PresetRow(
                 preset = preset,
                 count = counts[preset.name] ?: 0,
                 onLog = onLog,
+                onUndo = onUndo,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -181,18 +203,23 @@ private fun PresetRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PresetTile(
     preset: Preset,
     count: Int,
     onLog: (Preset) -> Unit,
+    onUndo: (Preset) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(modifier = modifier.height(92.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .clickable { onLog(preset) }
+                .combinedClickable(
+                    onClick = { onLog(preset) },
+                    onLongClick = { onUndo(preset) },
+                )
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

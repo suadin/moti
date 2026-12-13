@@ -10,12 +10,9 @@ import android.graphics.RectF
  * Zeichnet den Halbkreis-Tacho des Übersichts-Widgets.
  *
  * Der Bogen ist das Budget des Zeitraums: Grün = Ziel, Blau = Wasserbonus,
- * Gelb = Aktivitätsbonus. Der rote Zeiger zeigt die Zufuhr und ragt über den
- * Bogen hinaus. Übersteigt die Zufuhr das Budget, läuft der Bogen rot über
- * und die Mitte zeigt „über".
- *
- * Der Bogen füllt die gesamte Fläche: Bei 2×1 ist er ein Halbkreis, bei
- * breiteren Widgets (z. B. 4×1) wird er zu einem flacheren Bogen gestreckt.
+ * Gelb = Aktivitätsbonus. Der rote Zeiger zeigt die Zufuhr und reicht bis
+ * an den Rand (ragt über den Bogen). Übersteigt die Zufuhr das Budget, läuft
+ * der Bogen rot über und die Mitte zeigt „über".
  */
 object GaugeRenderer {
 
@@ -26,26 +23,18 @@ object GaugeRenderer {
     private val TRACK = Color.parseColor("#E4DCCC")
     private val NEEDLE = Color.parseColor("#D32F2F")
 
-    fun render(
-        target: Int,
-        intake: Int,
-        burn: Int,
-        waterBonus: Int,
-        widthPx: Int,
-        heightPx: Int,
-    ): Bitmap {
-        val w = widthPx.coerceAtLeast(120)
-        val h = heightPx.coerceAtLeast(60)
+    fun render(target: Int, intake: Int, burn: Int, waterBonus: Int): Bitmap {
+        val w = 512
+        val h = 256
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
 
-        val pad = (h * 0.08f).coerceAtLeast(3f)
-        val stroke = (h * 0.17f).coerceIn(8f, 26f)
-
-        // Ellipse so wählen, dass der obere Halbbogen die ganze Fläche füllt.
         val cx = w / 2f
-        val baseY = h - pad
-        val rect = RectF(pad, pad, w - pad, baseY + (baseY - pad))
+        val cy = h.toFloat()
+        val headroom = 44f
+        val radius = cy - headroom
+        val stroke = 32f
+        val rect = RectF(cx - radius, cy - radius, cx + radius, cy + radius)
 
         val budget = target + waterBonus + burn
         val scale = maxOf(target, budget, intake).coerceAtLeast(1).toFloat()
@@ -68,20 +57,19 @@ object GaugeRenderer {
         val over = intake - budget
         if (over > 0) segment(over, RED, 0f)
 
-        // Zeiger: ragt deutlich über den Bogen hinaus
+        // Zeiger: reicht bis an den Rand, ragt über den Bogen hinaus
         val frac = (intake / scale).coerceIn(0f, 1.1f)
         val angleRad = Math.toRadians((180f + frac * 180f).toDouble())
-        val semi = baseY - pad
-        val needleLen = semi + stroke * 1.5f
+        val needleLen = cy - 4f
         val nx = cx + Math.cos(angleRad) * needleLen
-        val ny = baseY + Math.sin(angleRad) * needleLen
+        val ny = cy + Math.sin(angleRad) * needleLen
         val needle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = NEEDLE
-            strokeWidth = (stroke * 0.3f).coerceAtLeast(3f)
+            strokeWidth = 9f
             strokeCap = Paint.Cap.ROUND
         }
-        canvas.drawLine(cx, baseY, nx.toFloat(), ny.toFloat(), needle)
-        canvas.drawCircle(cx, baseY, stroke * 0.28f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        canvas.drawLine(cx, cy, nx.toFloat(), ny.toFloat(), needle)
+        canvas.drawCircle(cx, cy, stroke * 0.30f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = NEEDLE
         })
 
@@ -92,7 +80,7 @@ object GaugeRenderer {
         } else {
             "${-remaining} über" to RED
         }
-        drawCenterLabel(canvas, cx, baseY - semi * 0.55f, text, chip, h)
+        drawCenterLabel(canvas, cx, cy - radius * 0.5f, text, chip)
 
         return bmp
     }
@@ -105,33 +93,24 @@ object GaugeRenderer {
             strokeCap = Paint.Cap.BUTT
         }
 
-    private fun drawCenterLabel(
-        canvas: Canvas,
-        cx: Float,
-        cy: Float,
-        text: String,
-        chipColor: Int,
-        h: Int,
-    ) {
-        val textSize = (h * 0.20f).coerceIn(16f, 30f)
+    private fun drawCenterLabel(canvas: Canvas, cx: Float, cy: Float, text: String, chipColor: Int) {
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
-            this.textSize = textSize
+            textSize = 46f
             isFakeBoldText = true
             textAlign = Paint.Align.CENTER
         }
         val textW = textPaint.measureText(text)
-        val padX = textSize * 0.5f
-        val padY = textSize * 0.22f
-        val halfH = textSize * 0.62f
+        val padX = 22f
+        val padY = 12f
         val chip = RectF(
             cx - textW / 2f - padX,
-            cy - halfH - padY,
+            cy - 30f - padY,
             cx + textW / 2f + padX,
-            cy + halfH + padY,
+            cy + 30f + padY,
         )
         val chipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chipColor }
-        canvas.drawRoundRect(chip, halfH, halfH, chipPaint)
+        canvas.drawRoundRect(chip, 26f, 26f, chipPaint)
         val fm = textPaint.fontMetrics
         val baseline = cy - (fm.ascent + fm.descent) / 2f
         canvas.drawText(text, cx, baseline, textPaint)

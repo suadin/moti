@@ -3,10 +3,15 @@ package de.suadin.moti.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.glance.appwidget.updateAll
 import de.suadin.moti.MotiApplication
 import de.suadin.moti.data.LogEntry
 import de.suadin.moti.data.Preset
 import de.suadin.moti.data.RealWeight
+import de.suadin.moti.domain.startOfTodayMillis
+import de.suadin.moti.widget.MotiWidget
+import de.suadin.moti.widget.OverviewWidget
+import de.suadin.moti.widget.PresetWidget
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -32,11 +37,32 @@ class MotiViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun log(preset: Preset) {
-        viewModelScope.launch { repository.logPreset(preset) }
+        viewModelScope.launch {
+            repository.logPreset(preset)
+            refreshWidgets()
+        }
     }
 
     fun deleteEntry(id: Long) {
-        viewModelScope.launch { repository.deleteEntry(id) }
+        viewModelScope.launch {
+            repository.deleteEntry(id)
+            refreshWidgets()
+        }
+    }
+
+    /** Langes Drücken auf ein Feld: nimmt den letzten heutigen Eintrag zurück. */
+    fun undoByName(name: String) {
+        viewModelScope.launch {
+            repository.undoLatestByName(name, startOfTodayMillis())
+            refreshWidgets()
+        }
+    }
+
+    private suspend fun refreshWidgets() {
+        val context = getApplication<Application>()
+        MotiWidget().updateAll(context)
+        PresetWidget().updateAll(context)
+        OverviewWidget().updateAll(context)
     }
 
     fun addWeight(kg: Double) {
