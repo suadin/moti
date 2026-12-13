@@ -1,92 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vorschau im Widget-Picker: gleiche Aufteilung wie das echte Widget. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Vorschau im Widget-Picker: nur der Tacho mit „noch …". -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_preview_bg"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:background="@drawable/widget_preview_bg">
 
-    <TextView
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Heute"
-        android:textColor="#3F3326"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Zufuhr"
-            android:textColor="#6B6259"
-            android:textSize="12sp" />
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="1.300 kcal"
+            android:text="noch 1.010"
             android:textColor="#3F3326"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Verbrauch"
-            android:textColor="#6B6259"
-            android:textSize="12sp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="−300 kcal"
-            android:textColor="#3F3326"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Wasser"
+            android:text="Tages-Tacho"
             android:textColor="#6B6259"
-            android:textSize="12sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="2,0 l · +50 kcal"
-            android:textColor="#3F3326"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
     </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="Saldo +1000 kcal"
-        android:textColor="#3F3326"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-</LinearLayout>
+</FrameLayout>

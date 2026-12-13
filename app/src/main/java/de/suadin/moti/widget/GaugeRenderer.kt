@@ -24,14 +24,14 @@ object GaugeRenderer {
 
     fun render(intake: Int, burn: Int, waterBonus: Int): Bitmap {
         val w = 512
-        val h = 320
+        val h = 256
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
 
         val cx = w / 2f
-        val cy = 220f
-        val radius = 190f
-        val stroke = 46f
+        val cy = h.toFloat()
+        val radius = 236f
+        val stroke = 44f
         val rect = RectF(cx - radius, cy - radius, cx + radius, cy + radius)
 
         val budget = DAILY_TARGET_KCAL + waterBonus + burn

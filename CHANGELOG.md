@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.1 – 13.12.2026
+
+- Übersichts-Widget auf 2×1 verkleinert, nur noch der Tacho mit „noch X".
+
 ## 0.4.0 – 13.12.2026
 
 - Übersichts-Widget als Halbkreis-Tacho: Grün = Ziel, Blau = Wasserbonus,

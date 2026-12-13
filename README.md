@@ -58,7 +58,8 @@ Widgets:
 - **moti – Kalorien** (4×2): Felder für Essen und Aktivität.
 - **moti – Ein Tipp** (1×1): ein Icon, ein Feld. Beim Platzieren wählst du,
   welches Lebensmittel/Getränk der Tipp bucht.
-- **moti – Übersicht** (2×2): Zufuhr, Verbrauch, Wasser und Saldo von heute.
+- **moti – Übersicht** (2×1): ein Halbkreis-Tacho. Grün = Ziel, Blau =
+  Wasserbonus, Gelb = Aktivität, Rot = Überschreitung; in der Mitte „noch X".
 
 Ein Tipp bucht sofort, ohne die App zu öffnen; ein kurzer Hinweis zeigt den
 Eintrag an.
