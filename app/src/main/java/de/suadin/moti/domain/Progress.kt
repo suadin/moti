@@ -29,6 +29,14 @@ fun netKcal(entries: List<LogEntry>): Int = entries.sumOf { signedKcal(it.type, 
 /** Getrunkenene Menge in Millilitern. */
 fun fluidMl(entries: List<LogEntry>): Int = entries.sumOf { it.volumeMl }
 
+/** Kalorien aus Essen und Getränken (Aktivität zählt nicht). */
+fun intakeKcal(entries: List<LogEntry>): Int =
+    entries.filter { it.type != EntryType.AKTIVITAET }.sumOf { it.kcal }
+
+/** Verbrauch durch Aktivität. */
+fun burnKcal(entries: List<LogEntry>): Int =
+    entries.filter { it.type == EntryType.AKTIVITAET }.sumOf { it.kcal }
+
 /**
  * Verdauungsbonus für einen Tag mit ausreichend Flüssigkeit. Kein Messwert,
  * sondern eine kleine, transparente Anerkennung im Modell.

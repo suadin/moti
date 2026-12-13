@@ -5,13 +5,12 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import de.suadin.moti.domain.DAILY_TARGET_KCAL
 
 /**
  * Zeichnet den Halbkreis-Tacho des Übersichts-Widgets.
  *
- * Der Kreis ist das Tagesbudget: Grün = Ziel (2.300), Blau = Wasserbonus,
- * Gelb = Aktivitätsbonus. Die Nadel zeigt die heutige Zufuhr. Übersteigt die
+ * Der Kreis ist das Budget des Zeitraums: Grün = Ziel, Blau = Wasserbonus,
+ * Gelb = Aktivitätsbonus. Die Nadel zeigt die Zufuhr. Übersteigt die
  * Zufuhr das Budget, läuft der Kreis rot über und die Mitte zeigt „über".
  */
 object GaugeRenderer {
@@ -22,7 +21,7 @@ object GaugeRenderer {
     private val RED = Color.parseColor("#E53935")
     private val TRACK = Color.parseColor("#E4DCCC")
 
-    fun render(intake: Int, burn: Int, waterBonus: Int): Bitmap {
+    fun render(target: Int, intake: Int, burn: Int, waterBonus: Int): Bitmap {
         val w = 512
         val h = 256
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -34,8 +33,8 @@ object GaugeRenderer {
         val stroke = 44f
         val rect = RectF(cx - radius, cy - radius, cx + radius, cy + radius)
 
-        val budget = DAILY_TARGET_KCAL + waterBonus + burn
-        val scale = maxOf(DAILY_TARGET_KCAL, budget, intake).toFloat()
+        val budget = target + waterBonus + burn
+        val scale = maxOf(target, budget, intake).toFloat()
         fun sweep(kcal: Int) = kcal / scale * 180f
 
         // Hintergrund-Track
@@ -47,7 +46,7 @@ object GaugeRenderer {
             canvas.drawArc(rect, start - overlap, sweep(kcal) + overlap, false, strokePaint(color, stroke))
             start += sweep(kcal)
         }
-        segment(DAILY_TARGET_KCAL, GREEN, 1.2f)
+        segment(target, GREEN, 1.2f)
         segment(waterBonus, BLUE, 1.2f)
         segment(burn, YELLOW, 1.2f)
         val over = intake - budget

@@ -5,5 +5,5 @@
     <string name="widget_preset_label">moti – Ein Tipp</string>
     <string name="widget_preset_description">Ein Icon, ein Tipp, ein Eintrag</string>
     <string name="widget_overview_label">moti – Übersicht</string>
-    <string name="widget_overview_description">Tacho: heute noch verfügbare Kalorien</string>
+    <string name="widget_overview_description">Tacho für Tag, Woche oder Monat</string>
 </resources>

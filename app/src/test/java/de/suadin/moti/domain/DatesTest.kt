@@ -43,4 +43,17 @@ class DatesTest {
         val entries = listOf(entry(tooOld, 5000, EntryType.ESSEN))
         assertEquals(listOf(0, 0, 0), dailyNetKcal(entries, days = 3, now = now))
     }
+
+    @Test
+    fun `fluessigkeitsbonus summiert sich pro tag`() {
+        val now = 1_800_000_000_000L
+        val today = startOfTodayMillis(now) + 1_000L
+        val yesterday = today - day
+        val entries = listOf(
+            entry(today, 0, EntryType.FLUID).copy(volumeMl = 500),
+            entry(today, 0, EntryType.FLUID).copy(volumeMl = 1500),
+            entry(yesterday, 0, EntryType.FLUID).copy(volumeMl = 2000),
+        )
+        assertEquals(100, fluidBonusOverDays(entries, days = 7, now = now))
+    }
 }

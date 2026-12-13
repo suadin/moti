@@ -78,6 +78,17 @@ class ProgressTest {
     }
 
     @Test
+    fun `intake und burn getrennt`() {
+        val entries = listOf(
+            LogEntry(name = "Pizza", kcal = 900, type = EntryType.ESSEN, timestamp = 0L),
+            LogEntry(name = "Monster", kcal = 210, type = EntryType.FLUID, timestamp = 0L, volumeMl = 500),
+            LogEntry(name = "Laufen", kcal = 300, type = EntryType.AKTIVITAET, timestamp = 0L),
+        )
+        assertEquals(1110, intakeKcal(entries))
+        assertEquals(300, burnKcal(entries))
+    }
+
+    @Test
     fun `format signiert und deutsch`() {
         assertEquals("-1,2 kg", formatKg(-1.2))
         assertEquals("+0,5 kg", formatKg(0.5))

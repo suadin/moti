@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.0 – 13.12.2026
+
+- Übersichts-Widget jetzt für Tag, Woche oder Monat (Auswahl beim Platzieren).
+
 ## 0.4.3 – 13.12.2026
 
 - „Yogurt mit der Ecke" → „Yogurt", „Abendessen" → „Mahlzeit".

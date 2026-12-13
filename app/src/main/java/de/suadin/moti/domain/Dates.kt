@@ -57,5 +57,20 @@ fun cumulativeNetKcal(
     }
 }
 
+/** Flüssigkeitsbonus summiert über die letzten [days] Tage. */
+fun fluidBonusOverDays(
+    entries: List<LogEntry>,
+    days: Int,
+    now: Long = System.currentTimeMillis(),
+): Int {
+    val todayStart = startOfTodayMillis(now)
+    val start = todayStart - (days - 1) * DAY_MS
+    return entries
+        .filter { it.timestamp >= start }
+        .groupBy { startOfTodayMillis(it.timestamp) }
+        .values
+        .sumOf { fluidBonusKcal(fluidMl(it)) }
+}
+
 fun formatDayLabel(timestamp: Long): String =
     java.text.SimpleDateFormat("dd.MM.", Locale.GERMANY).format(timestamp)
