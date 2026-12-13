@@ -1,5 +1,6 @@
 package de.suadin.moti.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,14 +34,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.suadin.moti.data.EntryType
 import de.suadin.moti.data.LogEntry
+import de.suadin.moti.domain.balancedKcal
 import de.suadin.moti.domain.cumulativeNetKcal
 import de.suadin.moti.domain.formatKg
-import de.suadin.moti.domain.netKcal
+import de.suadin.moti.domain.formatVolume
+import de.suadin.moti.domain.signedKcal
 import de.suadin.moti.domain.sustainableKg
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -54,10 +59,10 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
 
     val now = remember { System.currentTimeMillis() }
     val net7 = remember(entries, now) {
-        netKcal(entries.filter { it.timestamp >= now - TimeUnit.DAYS.toMillis(7) })
+        balancedKcal(entries.filter { it.timestamp >= now - TimeUnit.DAYS.toMillis(7) })
     }
     val net30 = remember(entries, now) {
-        netKcal(entries.filter { it.timestamp >= now - TimeUnit.DAYS.toMillis(30) })
+        balancedKcal(entries.filter { it.timestamp >= now - TimeUnit.DAYS.toMillis(30) })
     }
     val cumulative = remember(entries, now) { cumulativeNetKcal(entries, days = 30, now = now) }
     val recent = remember(entries) { entries.take(20) }
@@ -182,19 +187,31 @@ private fun EntryRow(entry: LogEntry, onDelete: () -> Unit) {
                 .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Image(
+                painter = painterResource(PresetIcons.drawable(entry)),
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+            )
+            Spacer(Modifier.size(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(entry.name, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = SimpleDateFormat("dd.MM. HH:mm", Locale.GERMANY).format(entry.timestamp),
+                    text = buildString {
+                        append(SimpleDateFormat("dd.MM. HH:mm", Locale.GERMANY).format(entry.timestamp))
+                        if (entry.volumeMl > 0) append(" · ${formatVolume(entry.volumeMl)}")
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
-                text = if (entry.type == EntryType.ESSEN) "+${entry.kcal}" else "−${entry.kcal}",
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
+            if (entry.kcal > 0) {
+                val kcal = signedKcal(entry.type, entry.kcal)
+                Text(
+                    text = if (kcal >= 0) "+$kcal" else "−${-kcal}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = "Löschen")
             }

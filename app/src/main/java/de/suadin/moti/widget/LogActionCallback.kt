@@ -7,6 +7,7 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.updateAll
 import de.suadin.moti.MotiApplication
+import de.suadin.moti.domain.formatVolume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -25,17 +26,23 @@ class LogActionCallback : ActionCallback {
 
         val preset = repository.allPresets().firstOrNull { it.id == presetId }
         if (preset != null) {
+            val detail = if (preset.type == de.suadin.moti.data.EntryType.FLUID && preset.kcal == 0) {
+                formatVolume(preset.volumeMl)
+            } else {
+                "+${preset.kcal} kcal"
+            }
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,
-                    "${preset.name} · +${preset.kcal} kcal",
+                    "${preset.name} · $detail",
                     Toast.LENGTH_SHORT,
                 ).show()
             }
         }
 
         MotiWidget().updateAll(context)
-        ShawarmaWidget().updateAll(context)
+        PresetWidget().updateAll(context)
+        OverviewWidget().updateAll(context)
     }
 
     companion object {

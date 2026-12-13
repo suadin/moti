@@ -19,7 +19,10 @@ fun startOfTodayMillis(now: Long = System.currentTimeMillis()): Long {
     return cal.timeInMillis
 }
 
-/** Summe der Kalorien je Tag für die letzten [days] Tage, ältester Tag zuerst. */
+/**
+ * Summe der Kalorien je Tag für die letzten [days] Tage, ältester Tag zuerst.
+ * Je Tag wird der Flüssigkeitsbonus abgezogen, wenn genug getrunken wurde.
+ */
 fun dailyNetKcal(
     entries: List<LogEntry>,
     days: Int,
@@ -27,16 +30,18 @@ fun dailyNetKcal(
 ): List<Int> {
     val todayStart = startOfTodayMillis(now)
     val start = todayStart - (days - 1) * DAY_MS
-    val buckets = IntArray(days)
+    val kcal = IntArray(days)
+    val ml = IntArray(days)
     entries.forEach { entry ->
         if (entry.timestamp >= start) {
             val index = ((entry.timestamp - start) / DAY_MS).toInt()
             if (index in 0 until days) {
-                buckets[index] += signedKcal(entry.type, entry.kcal)
+                kcal[index] += signedKcal(entry.type, entry.kcal)
+                ml[index] += entry.volumeMl
             }
         }
     }
-    return buckets.toList()
+    return List(days) { index -> kcal[index] - fluidBonusKcal(ml[index]) }
 }
 
 /** Kumulierter Kaloriensaldo je Tag, für den Verlaufsgraphen. */

@@ -33,7 +33,8 @@ die Tagesbilanz.
 **Zeitraum:** ab 09.12.2026
 
 - Glance-Widget mit Feldern für Essen und Aktivität
-- 1×1-Icon-Widget „Shawarma" (ein Tipp, ein Eintrag)
+- 1×1-Widget frei konfigurierbar (Auswahl beim Platzieren)
+- Übersichts-Widget (Zufuhr, Verbrauch, Wasser, Saldo)
 - Tipp bucht direkt, ohne die App zu öffnen
 
 **Abschlusskriterien:** Widget lässt sich hinzufügen; ein Tipp erscheint im
@@ -67,6 +68,7 @@ Verlauf.
 
 - Felder anlegen, umbenennen, mit kcal-Wert ändern und löschen
 - Reihenfolge auf Hauptseite und Widget anpassen
+- Tagesumsatz und Flüssigkeitsziel einstellbar machen
 
 **Abschlusskriterien:** Kartei ist ohne Neuinstallation vollständig pflegbar.
 

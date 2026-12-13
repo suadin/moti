@@ -52,19 +52,24 @@ sdk.dir=/home/DEIN_NAME/Android/Sdk
 
 ### 3. Widget hinzufügen
 
-Langes Drücken auf den Startbildschirm → **Widgets** → **moti**. Es gibt zwei
+Langes Drücken auf den Startbildschirm → **Widgets** → **moti**. Es gibt drei
 Widgets:
 
 - **moti – Kalorien** (4×2): Felder für Essen und Aktivität.
-- **moti – Shawarma** (1×1): ein Icon, ein Feld. Ein Tipp bucht Shawarma.
+- **moti – Ein Tipp** (1×1): ein Icon, ein Feld. Beim Platzieren wählst du,
+  welches Lebensmittel/Getränk der Tipp bucht.
+- **moti – Übersicht** (2×2): Zufuhr, Verbrauch, Wasser und Saldo von heute.
 
 Ein Tipp bucht sofort, ohne die App zu öffnen; ein kurzer Hinweis zeigt den
 Eintrag an.
 
 ## Bedienung
 
-- **Heute:** Felder für Essen und Aktivität. Ein Tipp trägt mit Zeitstempel ein.
-- **Widget „Shawarma":** 1×1-Icon auf dem Startbildschirm, ein Tipp trägt ein.
+- **Heute:** Felder für Essen, Aktivität und Flüssigkeit. Ein Tipp trägt mit
+  Zeitstempel ein. Die Zahl am Feld zeigt, wie oft du es heute schon getippt
+  hast – so fallen Doppelklicks auf.
+- **Rückgängig:** Der letzte Eintrag erscheint direkt unter der Tagesbilanz
+  und lässt sich mit einem Tipp wieder löschen.
 - **Verlauf:** Saldo der letzten 7/30 Tage, kumulierter Verlauf als Graph,
   reale Kilos und die letzten Einträge (löschbar).
 - **Kartei:** Die Startwerte sind bewusst grob und lassen sich später anpassen.
@@ -72,12 +77,15 @@ Eintrag an.
 ### Berechnung
 
 ```
-Saldo        = Summe(Essen) − Summe(Aktivität)
-nachhaltig   = Saldo ÷ 7000   → kg Fett (positiv = zugenommen)
+Saldo        = Summe(Essen + Getränke) − Summe(Aktivität)
+nachhaltig   = Saldo ÷ 7000            → kg Fett (positiv = zugenommen)
+Tagesziel    = 2.300 kcal              → fester Referenzwert, später einstellbar
+Flüssigkeit  = ab 2,0 l pro Tag: +50 kcal Verdauungsbonus (Schätzwert)
 ```
 
-Reale Kilos kommen separat über „Gewicht eintragen" hinein und verändern den
-Kaloriensaldo nicht.
+Der Flüssigkeitsbonus ist bewusst klein und als Näherung gedacht, kein
+medizinischer Wert. Reale Kilos kommen separat über „Gewicht eintragen" hinein
+und verändern den Kaloriensaldo nicht.
 
 ## Aufbau
 

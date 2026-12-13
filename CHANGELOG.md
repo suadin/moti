@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.3.0 – 13.12.2026
+
+- Icons für alle Lebensmittel, Aktivitäten und Getränke.
+- Neue Kategorie Flüssigkeit (Wasser, Holy, Monster, Chiciatto) mit Trinkmenge.
+- Flüssigkeitsbonus: ab 2,0 l pro Tag +50 kcal im Modell.
+- Fester Tagesumsatz 2.300 kcal als Referenzlinie auf Startseite und Widget.
+- Realistischere Kalorien (Shawarma 650, Pizza 900, Yogurt mit der Ecke,
+  Abendessen 1200); „Süßigkeit" entfernt.
+- Trefferzähler je Feld (Doppelklick erkennen) und „Rückgängig" für den letzten
+  Eintrag.
+- 1×1-Widget jetzt frei konfigurierbar (Auswahl beim Platzieren).
+- Neues Übersichts-Widget (Zufuhr, Verbrauch, Wasser, Saldo).
+
 ## 0.2.0 – 13.12.2026
 
 - 1×1-Icon-Widget „moti – Shawarma": ein Icon, ein Tipp, ein Eintrag.

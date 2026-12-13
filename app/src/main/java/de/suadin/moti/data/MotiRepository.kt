@@ -12,8 +12,37 @@ class MotiRepository(
     val weightFlow: Flow<List<RealWeight>> = weights.observeAll()
     val latestWeightFlow: Flow<RealWeight?> = weights.observeLatest()
 
+    /**
+     * Hält die Startwerte aktuell: fehlende Vorlagen kommen dazu, vorhandene
+     * bekommen die gepflegten Kalorien und Icons, ein alter Platzhalter
+     * ("Süßigkeit") wird durch "Yogurt mit der Ecke" ersetzt.
+     */
     suspend fun ensureSeeded() {
-        if (presets.count() == 0) presets.insertAll(defaultPresets)
+        val all = presets.getAll()
+        all.filter { it.name == "Süßigkeit" && it.icon == "suessigkeit" }
+            .forEach { presets.delete(it) }
+
+        val byName = all.associateBy { it.name }
+        defaultPresets.forEach { default ->
+            val current = byName[default.name]
+            if (current == null) {
+                presets.upsert(default)
+            } else if (
+                current.kcal != default.kcal ||
+                current.icon != default.icon ||
+                current.volumeMl != default.volumeMl ||
+                current.sortOrder != default.sortOrder
+            ) {
+                presets.upsert(
+                    current.copy(
+                        kcal = default.kcal,
+                        icon = default.icon,
+                        volumeMl = default.volumeMl,
+                        sortOrder = default.sortOrder,
+                    ),
+                )
+            }
+        }
     }
 
     suspend fun allPresets(): List<Preset> = presets.getAll()
@@ -25,6 +54,8 @@ class MotiRepository(
                 kcal = preset.kcal,
                 type = preset.type,
                 timestamp = at,
+                volumeMl = preset.volumeMl,
+                icon = preset.icon,
             ),
         )
     }

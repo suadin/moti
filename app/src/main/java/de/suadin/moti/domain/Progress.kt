@@ -7,12 +7,41 @@ import java.util.Locale
 /** Ein Kilo Fett entspricht ungefähr 7000 kcal. */
 const val KCAL_PER_KG: Double = 7000.0
 
-/** Essen zählt positiv, Aktivität negativ. kcal wird immer positiv gespeichert. */
+/** Ab dieser Trinkmenge pro Tag rechnen wir den Verdauungsbonus an. */
+const val FLUID_GOAL_ML: Int = 2000
+
+/** Grober Bonus für gute Flüssigkeitszufuhr, bewusst klein und gedeckelt. */
+const val FLUID_BONUS_KCAL: Int = 50
+
+/**
+ * Fester Tagesumsatz als Referenzlinie: Grundumsatz ~1920 kcal plus leichte
+ * Bewegung (Faktor 1,2). 98 kg, 182 cm, 40 Jahre. Später einstellbar.
+ */
+const val DAILY_TARGET_KCAL: Int = 2300
+
+/** Essen und Flüssigkeit zählen positiv, Aktivität negativ. kcal ist positiv gespeichert. */
 fun signedKcal(type: EntryType, kcal: Int): Int =
-    if (type == EntryType.ESSEN) kcal else -kcal
+    if (type == EntryType.AKTIVITAET) -kcal else kcal
 
 /** Saldo aus allen Einträgen. Positiv = Überschuss, negativ = Defizit. */
 fun netKcal(entries: List<LogEntry>): Int = entries.sumOf { signedKcal(it.type, it.kcal) }
+
+/** Getrunkenene Menge in Millilitern. */
+fun fluidMl(entries: List<LogEntry>): Int = entries.sumOf { it.volumeMl }
+
+/**
+ * Verdauungsbonus für einen Tag mit ausreichend Flüssigkeit. Kein Messwert,
+ * sondern eine kleine, transparente Anerkennung im Modell.
+ */
+fun fluidBonusKcal(ml: Int): Int = if (ml >= FLUID_GOAL_ML) FLUID_BONUS_KCAL else 0
+
+/** Saldo eines Zeitraums inklusive Flüssigkeitsbonus je Kalendertag. */
+fun balancedKcal(entries: List<LogEntry>, now: Long = System.currentTimeMillis()): Int {
+    val perDay = entries.groupBy { startOfTodayMillis(it.timestamp) }
+    return perDay.values.sumOf { dayEntries ->
+        netKcal(dayEntries) - fluidBonusKcal(fluidMl(dayEntries))
+    }
+}
 
 /** Nachhaltige Veränderung in kg aus dem Kaloriensaldo. */
 fun sustainableKg(netKcal: Int): Double = netKcal / KCAL_PER_KG
@@ -25,3 +54,7 @@ fun formatKg(kg: Double): String {
     val sign = if (rounded > 0) "+" else ""
     return sign + String.format(Locale.GERMANY, "%.1f", rounded) + " kg"
 }
+
+/** "500 ml" unter einem Liter, sonst "1,5 l". */
+fun formatVolume(ml: Int): String =
+    if (ml < 1000) "$ml ml" else String.format(Locale.GERMANY, "%.1f l", ml / 1000.0)

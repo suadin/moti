@@ -39,6 +39,45 @@ class ProgressTest {
     }
 
     @Test
+    fun `fluessigkeit zaehlt wie essen, aber ohne sport`() {
+        val entries = listOf(
+            LogEntry(name = "Monster", kcal = 210, type = EntryType.FLUID, timestamp = 0L, volumeMl = 500),
+            LogEntry(name = "Wasser", kcal = 0, type = EntryType.FLUID, timestamp = 0L, volumeMl = 500),
+        )
+        assertEquals(210, netKcal(entries))
+        assertEquals(1000, fluidMl(entries))
+    }
+
+    @Test
+    fun `bonus erst ab zwei litern`() {
+        assertEquals(0, fluidBonusKcal(1999))
+        assertEquals(50, fluidBonusKcal(2000))
+        assertEquals(50, fluidBonusKcal(3500))
+    }
+
+    @Test
+    fun `bonus wirkt pro kalendertag`() {
+        val day = 86_400_000L
+        val now = System.currentTimeMillis()
+        val today = startOfTodayMillis(now) + 1_000L
+        val entries = listOf(
+            LogEntry(name = "Wasser", kcal = 0, type = EntryType.FLUID, timestamp = today, volumeMl = 500),
+            LogEntry(name = "Wasser", kcal = 0, type = EntryType.FLUID, timestamp = today, volumeMl = 500),
+            LogEntry(name = "Holy", kcal = 0, type = EntryType.FLUID, timestamp = today, volumeMl = 600),
+            LogEntry(name = "Wasser", kcal = 0, type = EntryType.FLUID, timestamp = today - day, volumeMl = 500),
+        )
+        // Heute 1600 ml (kein Bonus), gestern 500 ml (kein Bonus).
+        assertEquals(0, balancedKcal(entries, now))
+    }
+
+    @Test
+    fun `format volumen deutsch`() {
+        assertEquals("250 ml", formatVolume(250))
+        assertEquals("600 ml", formatVolume(600))
+        assertEquals("1,5 l", formatVolume(1500))
+    }
+
+    @Test
     fun `format signiert und deutsch`() {
         assertEquals("-1,2 kg", formatKg(-1.2))
         assertEquals("+0,5 kg", formatKg(0.5))
