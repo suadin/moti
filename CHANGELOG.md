@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.1 – 13.12.2026
+
+- Kartei gestrafft: Salat, Frühstück, Rad und Kraft entfernt.
+- Neue Aktivitäten Gartenarbeit 1 h (400 kcal) und Haushalt 1 h (300 kcal).
+- Kalorien angepasst: Belegtes Brot 250, Chips 800, Rudern 50.
+
 ## 0.3.0 – 13.12.2026
 
 - Icons für alle Lebensmittel, Aktivitäten und Getränke.

@@ -14,13 +14,13 @@ class MotiRepository(
 
     /**
      * Hält die Startwerte aktuell: fehlende Vorlagen kommen dazu, vorhandene
-     * bekommen die gepflegten Kalorien und Icons, ein alter Platzhalter
-     * ("Süßigkeit") wird durch "Yogurt mit der Ecke" ersetzt.
+     * bekommen die gepflegten Kalorien und Icons, nicht mehr gewünschte
+     * Startwerte werden entfernt.
      */
     suspend fun ensureSeeded() {
         val all = presets.getAll()
-        all.filter { it.name == "Süßigkeit" && it.icon == "suessigkeit" }
-            .forEach { presets.delete(it) }
+        val defaultNames = defaultPresets.map { it.name }.toSet()
+        all.filter { it.name !in defaultNames }.forEach { presets.delete(it) }
 
         val byName = all.associateBy { it.name }
         defaultPresets.forEach { default ->

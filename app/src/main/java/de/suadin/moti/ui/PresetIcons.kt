@@ -24,6 +24,8 @@ object PresetIcons {
         "rudern" to R.drawable.ic_rudern,
         "kraft" to R.drawable.ic_kraft,
         "rad" to R.drawable.ic_rad,
+        "gartenarbeit" to R.drawable.ic_gartenarbeit,
+        "haushalt" to R.drawable.ic_haushalt,
         "wasser" to R.drawable.ic_wasser,
         "holy" to R.drawable.ic_holy,
         "monster" to R.drawable.ic_monster,
