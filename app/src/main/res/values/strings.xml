@@ -6,4 +6,6 @@
     <string name="widget_preset_description">Ein Icon, ein Tipp, ein Eintrag</string>
     <string name="widget_overview_label">moti – Übersicht</string>
     <string name="widget_overview_description">Tacho für Tag, Woche oder Monat</string>
+    <string name="widget_refresh_label">moti – Aktualisieren</string>
+    <string name="widget_refresh_description">Ein Tipp aktualisiert alle moti-Widgets</string>
 </resources>

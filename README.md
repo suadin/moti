@@ -65,15 +65,16 @@ sdk.dir=/home/DEIN_NAME/Android/Sdk
 
 ### 3. Widget hinzufügen
 
-Langes Drücken auf den Startbildschirm → **Widgets** → **moti**. Es gibt drei
+Langes Drücken auf den Startbildschirm → **Widgets** → **moti**. Es gibt vier
 Widgets:
 
 - **moti – Kalorien** (4×2): Felder für Essen und Aktivität.
 - **moti – Ein Tipp** (1×1): ein Icon, ein Feld. Beim Platzieren wählst du,
   welches Lebensmittel/Getränk der Tipp bucht.
-- **moti – Übersicht** (2×1, skalierbar bis 4×1): Halbkreis-Tacho für Tag,
+- **moti – Übersicht** (2×1, skalierbar bis 4×2): Halbkreis-Tacho für Tag,
   Woche oder Monat (Auswahl beim Platzieren). Grün = Ziel, Blau = Wasserbonus,
   Gelb = Aktivität, Rot = Überschreitung, roter Zeiger = Zufuhr.
+- **moti – Aktualisieren** (1×1): ein Tipp lädt alle moti-Widgets neu.
 
 Ein Tipp bucht sofort, ohne die App zu öffnen; ein kurzer Hinweis zeigt den
 Eintrag an.

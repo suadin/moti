@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.6.3 – 13.12.2026
+
+- Neues 1×1-Refresh-Widget: aktualisiert alle moti-Widgets.
+- Kalorien- und Ein-Tipp-Widget aktualisieren sich jetzt alle 30 Minuten.
+
 ## 0.6.2 – 13.12.2026
 
 - Tacho wieder für 2×1/4×2 optimiert, Zeiger länger.
