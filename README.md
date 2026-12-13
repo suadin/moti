@@ -24,22 +24,35 @@ Minimal ist Android 8 (API 26); getestet wird auf einem Pixel.
 
 ### 2. Projekt bauen und aufs Pixel bringen
 
-1. Auf dem Pixel: Einstellungen → Über das Telefon → 7× auf „Build-Nummer",
-   dann Entwickleroptionen → **USB-Debugging** an.
-2. Pixel per USB verbinden, Rückfrage am Telefon bestätigen.
-3. Bauen und starten:
+Am einfachsten per WLAN (Wireless-Debugging am Pixel aktiviert):
 
-   ```sh
-   cd ~/Projects/repos/moti
-   ./start.sh
-   ```
+```sh
+cd ~/Projects/repos/moti
+./install.sh
+```
 
-   `start.sh` baut die Debug-App, installiert sie und öffnet sie. Ohne Gerät
-   nur bauen:
+`install.sh` findet das Pixel im Netz, baut, installiert und startet. IP
+übergeben oder Kopplungscode eingeben geht auch:
 
-   ```sh
-   ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
-   ```
+```sh
+./install.sh 192.168.178.38   # IP direkt
+```
+
+Bei erster Verbindung fragt das Skript nach dem Kopplungscode
+(am Handy: Drahtloses Debugging → „Gerät koppeln mit Kopplungscode“).
+
+Alternativ per USB-Kabel (USB-Debugging an, Kabel angeschlossen):
+
+```sh
+./start.sh
+```
+
+`start.sh` baut die Debug-App, installiert sie und öffnet sie. Ohne Gerät
+nur bauen:
+
+```sh
+./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
+```
 
 Mit Android Studio: `File → Open` → `~/Projects/repos/moti`, Gradle-Sync
 abwarten, Gerät oben auswählen und ▶ drücken. Das SDK wird automatisch geladen.
