@@ -71,8 +71,9 @@ Widgets:
 - **moti – Kalorien** (4×2): Felder für Essen und Aktivität.
 - **moti – Ein Tipp** (1×1): ein Icon, ein Feld. Beim Platzieren wählst du,
   welches Lebensmittel/Getränk der Tipp bucht.
-- **moti – Übersicht** (2×1): ein Halbkreis-Tacho. Grün = Ziel, Blau =
-  Wasserbonus, Gelb = Aktivität, Rot = Überschreitung; in der Mitte „noch X".
+- **moti – Übersicht** (2×1, skalierbar bis 4×1): Halbkreis-Tacho für Tag,
+  Woche oder Monat (Auswahl beim Platzieren). Grün = Ziel, Blau = Wasserbonus,
+  Gelb = Aktivität, Rot = Überschreitung, roter Zeiger = Zufuhr.
 
 Ein Tipp bucht sofort, ohne die App zu öffnen; ein kurzer Hinweis zeigt den
 Eintrag an.
@@ -95,7 +96,12 @@ Saldo        = Summe(Essen + Getränke) − Summe(Aktivität)
 nachhaltig   = Saldo ÷ 7000            → kg Fett (positiv = zugenommen)
 Tagesziel    = 2.300 kcal              → fester Referenzwert, später einstellbar
 Flüssigkeit  = ab 2,0 l pro Tag: +50 kcal Verdauungsbonus (Schätzwert)
+Straftag     = 3.000 kcal              → für Wochen-/Monats-Tacho bei vergessenen Tagen
 ```
+
+Der Wochen-/Monatstacho rechnet über die letzten 7 bzw. 28 Tage und nimmt für
+Tage ohne Eintrag einen „Straftag" von 3.000 kcal an. Solange die Historie
+kürzer ist, zeigt er „Noch nicht genügend Daten".
 
 Der Flüssigkeitsbonus ist bewusst klein und als Näherung gedacht, kein
 medizinischer Wert. Reale Kilos kommen separat über „Gewicht eintragen" hinein

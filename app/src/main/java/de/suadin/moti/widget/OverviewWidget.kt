@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
@@ -14,6 +15,7 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -22,21 +24,25 @@ import androidx.glance.color.ColorProvider
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
+import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
+import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
 import de.suadin.moti.MotiApplication
 import de.suadin.moti.data.LogEntry
 import de.suadin.moti.domain.DAILY_TARGET_KCAL
 import de.suadin.moti.domain.burnKcal
 import de.suadin.moti.domain.fluidBonusOverDays
 import de.suadin.moti.domain.intakeKcal
+import de.suadin.moti.domain.periodStats
 import de.suadin.moti.ui.MainActivity
 
-/**
- * Übersichts-Widget (2×1): Halbkreis-Tacho für Tag, Woche oder Monat.
- * Der Zeitraum wird beim Platzieren gewählt.
- */
+/** Übersichts-Widget (2×1, skalierbar bis 4×1): Tacho für Tag, Woche oder Monat. */
 class OverviewWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -44,31 +50,60 @@ class OverviewWidget : GlanceAppWidget() {
         val entries = repository.allEntries()
         val now = System.currentTimeMillis()
 
-        val day = gaugeFor(entries, days = 1, now)
-        val week = gaugeFor(entries, days = 7, now)
-        val month = gaugeFor(entries, days = 30, now)
+        val density = context.resources.displayMetrics.density
+        val size = GlanceAppWidgetManager(context).getAppWidgetSizes(id).firstOrNull()
+        val widthPx = ((size?.width?.value ?: 120f) * density).toInt()
+        val heightPx = ((size?.height?.value ?: 60f) * density).toInt()
+
+        val today = entries.filter { it.timestamp >= de.suadin.moti.domain.startOfTodayMillis(now) }
+        val dayGauge = GaugeRenderer.render(
+            target = DAILY_TARGET_KCAL,
+            intake = intakeKcal(today),
+            burn = burnKcal(today),
+            waterBonus = fluidBonusOverDays(entries, 1, now),
+            widthPx = widthPx,
+            heightPx = heightPx,
+        )
 
         provideContent {
             val period = currentState<Preferences>()[periodKey] ?: "day"
-            val gauge = when (period) {
-                "week" -> week
-                "month" -> month
-                else -> day
+            when (period) {
+                "week" -> {
+                    val stats = periodStats(entries, 7, now)
+                    renderPeriod("Woche", 7, stats, widthPx, heightPx)
+                }
+                "month" -> {
+                    val stats = periodStats(entries, 28, now)
+                    renderPeriod("Monat", 28, stats, widthPx, heightPx)
+                }
+                else -> GaugeContent("Tag", dayGauge)
             }
-            GaugeOnly(gauge)
         }
     }
 
-    private fun gaugeFor(entries: List<LogEntry>, days: Int, now: Long): android.graphics.Bitmap {
-        val inWindow = entries.filter {
-            it.timestamp >= now - days * 86_400_000L
+    @Composable
+    private fun renderPeriod(
+        label: String,
+        days: Int,
+        stats: de.suadin.moti.domain.PeriodStats?,
+        widthPx: Int,
+        heightPx: Int,
+    ) {
+        if (stats == null) {
+            InsufficientContent(label)
+        } else {
+            GaugeContent(
+                label,
+                GaugeRenderer.render(
+                    target = DAILY_TARGET_KCAL * days,
+                    intake = stats.intake,
+                    burn = stats.burn,
+                    waterBonus = stats.waterBonus,
+                    widthPx = widthPx,
+                    heightPx = heightPx,
+                ),
+            )
         }
-        return GaugeRenderer.render(
-            target = DAILY_TARGET_KCAL * days,
-            intake = intakeKcal(inWindow),
-            burn = burnKcal(inWindow),
-            waterBonus = fluidBonusOverDays(entries, days, now),
-        )
     }
 
     companion object {
@@ -77,9 +112,9 @@ class OverviewWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun GaugeOnly(gauge: android.graphics.Bitmap) {
+private fun GaugeContent(label: String, gauge: android.graphics.Bitmap) {
     val context = LocalContext.current
-    Box(
+    Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(
@@ -91,13 +126,77 @@ private fun GaugeOnly(gauge: android.graphics.Bitmap) {
             .cornerRadius(18.dp)
             .padding(8.dp)
             .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
-        contentAlignment = Alignment.Center,
     ) {
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.Horizontal.End,
+        ) {
+            Text(
+                text = label,
+                style = TextStyle(
+                    fontSize = 10.sp,
+                    color = ColorProvider(
+                        day = Color(0xFF8A7F72),
+                        night = Color(0xFFB0A69A),
+                    ),
+                ),
+            )
+        }
         Image(
             provider = ImageProvider(gauge),
             contentDescription = "Tacho: noch verfügbare Kalorien",
             modifier = GlanceModifier.fillMaxSize(),
             contentScale = ContentScale.Fit,
         )
+    }
+}
+
+@Composable
+private fun InsufficientContent(label: String) {
+    val context = LocalContext.current
+    Column(
+        modifier = GlanceModifier
+            .fillMaxSize()
+            .background(
+                ColorProvider(
+                    day = Color(0xFFFFF4E2),
+                    night = Color(0xFF2A231B),
+                ),
+            )
+            .cornerRadius(18.dp)
+            .padding(10.dp)
+            .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
+    ) {
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.Horizontal.End,
+        ) {
+            Text(
+                text = label,
+                style = TextStyle(
+                    fontSize = 10.sp,
+                    color = ColorProvider(
+                        day = Color(0xFF8A7F72),
+                        night = Color(0xFFB0A69A),
+                    ),
+                ),
+            )
+        }
+        Box(
+            modifier = GlanceModifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "Noch nicht genügend Daten",
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = ColorProvider(
+                        day = Color(0xFF3F3326),
+                        night = Color(0xFFF0E6D8),
+                    ),
+                ),
+            )
+        }
     }
 }

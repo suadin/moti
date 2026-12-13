@@ -23,18 +23,23 @@ import androidx.glance.text.TextStyle
 import de.suadin.moti.MotiApplication
 import de.suadin.moti.data.EntryType
 import de.suadin.moti.data.Preset
+import de.suadin.moti.domain.startOfTodayMillis
 
 class MotiWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repository = (context.applicationContext as MotiApplication).repository
         repository.ensureSeeded()
         val presets = repository.allPresets()
-        provideContent { WidgetContent(presets) }
+        val counts = repository.allEntries()
+            .filter { it.timestamp >= startOfTodayMillis() }
+            .groupingBy { it.name }
+            .eachCount()
+        provideContent { WidgetContent(presets, counts) }
     }
 }
 
 @Composable
-private fun WidgetContent(presets: List<Preset>) {
+private fun WidgetContent(presets: List<Preset>, counts: Map<String, Int>) {
     val food = presets.filter { it.type == EntryType.ESSEN }.take(3)
     val sport = presets.filter { it.type == EntryType.AKTIVITAET }.take(2)
 
@@ -49,19 +54,24 @@ private fun WidgetContent(presets: List<Preset>) {
         Spacer(GlanceModifier.height(6.dp))
         food.forEach { preset ->
             Button(
-                text = preset.name,
+                text = labeled(preset, counts),
                 onClick = logAction(preset.id),
                 modifier = GlanceModifier.fillMaxWidth(),
             )
         }
         sport.forEach { preset ->
             Button(
-                text = preset.name,
+                text = labeled(preset, counts),
                 onClick = logAction(preset.id),
                 modifier = GlanceModifier.fillMaxWidth(),
             )
         }
     }
+}
+
+private fun labeled(preset: Preset, counts: Map<String, Int>): String {
+    val count = counts[preset.name] ?: 0
+    return if (count > 0) "${preset.name} · ${count}×" else preset.name
 }
 
 internal fun logAction(id: Long) =

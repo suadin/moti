@@ -72,5 +72,45 @@ fun fluidBonusOverDays(
         .sumOf { fluidBonusKcal(fluidMl(it)) }
 }
 
+/** Zufuhr, Verbrauch und Wasserbonus über ein Fenster von [days] Tagen. */
+data class PeriodStats(val intake: Int, val burn: Int, val waterBonus: Int)
+
+/**
+ * Statistik für die letzten [days] Tage, mit „Straftag" für Tage ohne Eintrag.
+ * Liefert null, wenn noch nicht genügend Daten vorliegen (Datenhistorie kürzer
+ * als [days] Tage).
+ */
+fun periodStats(
+    entries: List<LogEntry>,
+    days: Int,
+    now: Long = System.currentTimeMillis(),
+): PeriodStats? {
+    if (entries.isEmpty()) return null
+    val todayStart = startOfTodayMillis(now)
+    val earliest = startOfTodayMillis(entries.minOf { it.timestamp })
+    val dataDays = ((todayStart - earliest) / DAY_MS).toInt() + 1
+    if (dataDays < days) return null
+
+    val start = todayStart - (days - 1) * DAY_MS
+    val byDay = entries
+        .filter { it.timestamp >= start }
+        .groupBy { startOfTodayMillis(it.timestamp) }
+
+    var intake = 0
+    var burn = 0
+    var bonus = 0
+    for (i in 0 until days) {
+        val dayEntries = byDay[start + i * DAY_MS].orEmpty()
+        if (dayEntries.isEmpty()) {
+            intake += MISSED_DAY_KCAL
+        } else {
+            intake += intakeKcal(dayEntries)
+            burn += burnKcal(dayEntries)
+            bonus += fluidBonusKcal(fluidMl(dayEntries))
+        }
+    }
+    return PeriodStats(intake, burn, bonus)
+}
+
 fun formatDayLabel(timestamp: Long): String =
     java.text.SimpleDateFormat("dd.MM.", Locale.GERMANY).format(timestamp)

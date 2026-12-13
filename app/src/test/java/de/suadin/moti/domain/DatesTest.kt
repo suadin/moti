@@ -56,4 +56,27 @@ class DatesTest {
         )
         assertEquals(100, fluidBonusOverDays(entries, days = 7, now = now))
     }
+
+    @Test
+    fun `periodStats null bei zu wenig daten`() {
+        val now = 1_800_000_000_000L
+        val today = startOfTodayMillis(now) + 1_000L
+        val entries = listOf(entry(today, 1000, EntryType.ESSEN))
+        assertEquals(null, periodStats(entries, 7, now))
+    }
+
+    @Test
+    fun `periodStats zaehlt leere tage als straftag`() {
+        val now = 1_800_000_000_000L
+        val today = startOfTodayMillis(now) + 1_000L
+        val sixDaysAgo = today - 6 * day
+        val entries = listOf(
+            entry(today, 1000, EntryType.ESSEN),
+            entry(sixDaysAgo, 500, EntryType.ESSEN),
+        )
+        val stats = periodStats(entries, 7, now)!!
+        assertEquals(1000 + 500 + 5 * MISSED_DAY_KCAL, stats.intake)
+        assertEquals(0, stats.burn)
+        assertEquals(0, stats.waterBonus)
+    }
 }

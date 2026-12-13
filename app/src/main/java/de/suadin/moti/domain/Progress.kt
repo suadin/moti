@@ -13,6 +13,9 @@ const val FLUID_GOAL_ML: Int = 2000
 /** Grober Bonus für gute Flüssigkeitszufuhr, bewusst klein und gedeckelt. */
 const val FLUID_BONUS_KCAL: Int = 50
 
+/** Ein Tag ohne Eintrag zählt als „Straftag" mit dieser angenommenen Zufuhr. */
+const val MISSED_DAY_KCAL: Int = 3000
+
 /**
  * Fester Tagesumsatz als Referenzlinie: Grundumsatz ~1920 kcal plus leichte
  * Bewegung (Faktor 1,2). 98 kg, 182 cm, 40 Jahre. Später einstellbar.

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.6.0 – 13.12.2026
+
+- Wochen-/Monatstacho relativ (letzte 7 bzw. 28 Tage).
+- „Noch nicht genügend Daten", solange die Historie kürzer ist.
+- Vergessene Tage zählen als „Straftag" (3.000 kcal), nicht als 0.
+- Roter Zeiger, ragt über den Bogen hinaus.
+- Tacho füllt jetzt auch breite Widgets (bis 4×1).
+- Kleine Beschriftung Tag/Woche/Monat.
+- Tageszahl auf den Ein-Tipp-Widgets und im Kalorien-Widget.
+
 ## 0.5.0 – 13.12.2026
 
 - Übersichts-Widget jetzt für Tag, Woche oder Monat (Auswahl beim Platzieren).
