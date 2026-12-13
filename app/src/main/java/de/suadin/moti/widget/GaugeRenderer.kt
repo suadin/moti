@@ -68,11 +68,11 @@ object GaugeRenderer {
         val over = intake - budget
         if (over > 0) segment(over, RED, 0f)
 
-        // Zeiger: ragt über den Bogen hinaus
+        // Zeiger: ragt deutlich über den Bogen hinaus
         val frac = (intake / scale).coerceIn(0f, 1.1f)
         val angleRad = Math.toRadians((180f + frac * 180f).toDouble())
-        val inner = (baseY - pad) - stroke
-        val needleLen = inner + stroke + stroke * 0.5f
+        val semi = baseY - pad
+        val needleLen = semi + stroke * 1.5f
         val nx = cx + Math.cos(angleRad) * needleLen
         val ny = baseY + Math.sin(angleRad) * needleLen
         val needle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -92,7 +92,7 @@ object GaugeRenderer {
         } else {
             "${-remaining} über" to RED
         }
-        drawCenterLabel(canvas, cx, baseY - inner * 0.55f, text, chip, h)
+        drawCenterLabel(canvas, cx, baseY - semi * 0.55f, text, chip, h)
 
         return bmp
     }

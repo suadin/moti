@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.6.1 – 13.12.2026
+
+- Zeiger ragt jetzt deutlich über den Bogen.
+- Tageszahl auf 1×1-Widget unten mittig und doppelt so groß.
+
 ## 0.6.0 – 13.12.2026
 
 - Wochen-/Monatstacho relativ (letzte 7 bzw. 28 Tage).

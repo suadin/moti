@@ -94,16 +94,15 @@ private fun IconContent(preset: Preset?, count: Int) {
         if (count > 0) {
             Row(
                 modifier = GlanceModifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.Horizontal.End,
+                horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
             ) {
                 Text(
                     text = "${count}×",
                     style = TextStyle(
-                        fontSize = 10.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = ColorProvider(day = Color(0xFF2E7D32), night = Color(0xFF81C784)),
                     ),
-                    modifier = GlanceModifier.padding(end = 4.dp),
                 )
             }
         }
