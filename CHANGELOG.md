@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.0 – 13.12.2026
+
+- Übersichts-Widget als Halbkreis-Tacho: Grün = Ziel, Blau = Wasserbonus,
+  Gelb = Aktivitätsbonus, Rot = Überschreitung, Nadel = heutige Zufuhr.
+
 ## 0.3.1 – 13.12.2026
 
 - Kartei gestrafft: Salat, Frühstück, Rad und Kraft entfernt.
