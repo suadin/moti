@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.2 – 13.12.2026
+
+- Falafel (500 kcal) ergänzt.
+- Essen jetzt von wenig nach viel kcal sortiert.
+
 ## 0.4.1 – 13.12.2026
 
 - Übersichts-Widget auf 2×1 verkleinert, nur noch der Tacho mit „noch X".

@@ -20,6 +20,7 @@ object PresetIcons {
         "yogurt" to R.drawable.ic_yogurt,
         "abendessen" to R.drawable.ic_abendessen,
         "chips" to R.drawable.ic_chips,
+        "falafel" to R.drawable.ic_falafel,
         "laufen" to R.drawable.ic_laufen,
         "rudern" to R.drawable.ic_rudern,
         "kraft" to R.drawable.ic_kraft,
