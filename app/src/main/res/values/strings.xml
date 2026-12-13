@@ -2,4 +2,6 @@
     <string name="app_name">moti</string>
     <string name="widget_label">moti – Kalorien</string>
     <string name="widget_description">Essen und Aktivität mit einem Tipp eintragen</string>
+    <string name="widget_shawarma_label">moti – Shawarma</string>
+    <string name="widget_shawarma_description">Ein Tipp trägt Shawarma ein</string>
 </resources>

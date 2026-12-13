@@ -29,10 +29,11 @@ die Tagesbilanz.
 
 ## M3 – Widgets
 
-**Status:** umgesetzt, Build verifiziert  
+**Status:** umgesetzt, Build verifiziert, auf Emulator geprüft  
 **Zeitraum:** ab 09.12.2026
 
 - Glance-Widget mit Feldern für Essen und Aktivität
+- 1×1-Icon-Widget „Shawarma" (ein Tipp, ein Eintrag)
 - Tipp bucht direkt, ohne die App zu öffnen
 
 **Abschlusskriterien:** Widget lässt sich hinzufügen; ein Tipp erscheint im

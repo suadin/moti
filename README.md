@@ -52,12 +52,19 @@ sdk.dir=/home/DEIN_NAME/Android/Sdk
 
 ### 3. Widget hinzufügen
 
-Langes Drücken auf den Startbildschirm → **Widgets** → **moti** → Widget
-ziehen. Ein Tipp auf ein Feld im Widget bucht sofort, ohne die App zu öffnen.
+Langes Drücken auf den Startbildschirm → **Widgets** → **moti**. Es gibt zwei
+Widgets:
+
+- **moti – Kalorien** (4×2): Felder für Essen und Aktivität.
+- **moti – Shawarma** (1×1): ein Icon, ein Feld. Ein Tipp bucht Shawarma.
+
+Ein Tipp bucht sofort, ohne die App zu öffnen; ein kurzer Hinweis zeigt den
+Eintrag an.
 
 ## Bedienung
 
 - **Heute:** Felder für Essen und Aktivität. Ein Tipp trägt mit Zeitstempel ein.
+- **Widget „Shawarma":** 1×1-Icon auf dem Startbildschirm, ein Tipp trägt ein.
 - **Verlauf:** Saldo der letzten 7/30 Tage, kumulierter Verlauf als Graph,
   reale Kilos und die letzten Einträge (löschbar).
 - **Kartei:** Die Startwerte sind bewusst grob und lassen sich später anpassen.

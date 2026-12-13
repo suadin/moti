@@ -64,7 +64,7 @@ private fun WidgetContent(presets: List<Preset>) {
     }
 }
 
-private fun logAction(id: Long) =
+internal fun logAction(id: Long) =
     actionRunCallback<LogActionCallback>(
         actionParametersOf(LogActionCallback.presetIdKey to id),
     )
