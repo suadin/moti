@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.3 – 13.12.2026
+
+- „Yogurt mit der Ecke" → „Yogurt", „Abendessen" → „Mahlzeit".
+
 ## 0.4.2 – 13.12.2026
 
 - Falafel (500 kcal) ergänzt.
