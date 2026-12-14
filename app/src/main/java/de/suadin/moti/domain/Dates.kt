@@ -64,6 +64,19 @@ fun cumulativeNetKcal(
     }
 }
 
+/** Kumulierte nachhaltige kg-Änderung je Tag, relativ zum Tagesziel. */
+fun cumulativeSustainableKg(
+    entries: List<LogEntry>,
+    days: Int,
+    now: Long = System.currentTimeMillis(),
+): List<Double> {
+    var runningKcal = 0
+    return dailyNetKcal(entries, days, now).map { dayKcal ->
+        runningKcal += dayKcal - DAILY_TARGET_KCAL
+        runningKcal / KCAL_PER_KG
+    }
+}
+
 /** Flüssigkeitsbonus summiert über die letzten [days] Tage. */
 fun fluidBonusOverDays(
     entries: List<LogEntry>,

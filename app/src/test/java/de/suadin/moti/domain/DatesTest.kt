@@ -54,6 +54,20 @@ class DatesTest {
     }
 
     @Test
+    fun `kumulierte nachhaltige kilos relativ zum ziel`() {
+        val now = 1_800_000_000_000L
+        val today = startOfTodayMillis(now) + 1_000L
+        val yesterday = today - day
+        val entries = listOf(
+            entry(yesterday, 2000, EntryType.ESSEN),
+            entry(today, 900, EntryType.ESSEN),
+        )
+        val kg = cumulativeSustainableKg(entries, days = 2, now = now)
+        assertEquals(0.0, kg[0], 0.0001)
+        assertEquals(-1100.0 / 7000.0, kg[1], 0.0001)
+    }
+
+    @Test
     fun `fluessigkeitsbonus summiert sich pro tag`() {
         val now = 1_800_000_000_000L
         val today = startOfTodayMillis(now) + 1_000L

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.7.3 – 14.12.2026
+
+- Verlauf zeigt Kilos statt kcal als Hauptwert (7/30 Tage).
+- Neuer Vergleich „gemessen vs. errechnet" (reale Kilos − nachhaltige Kilos).
+- Graph jetzt in Kilos mit beschrifteter Y-Achse.
+
 ## 0.7.2 – 14.12.2026
 
 - „Nachhaltig" rechnet jetzt relativ zum Tagesziel (vorher gegen 0), daher

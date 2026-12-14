@@ -34,14 +34,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.suadin.moti.data.EntryType
 import de.suadin.moti.data.LogEntry
+import de.suadin.moti.data.RealWeight
 import de.suadin.moti.domain.balancedKcal
-import de.suadin.moti.domain.cumulativeNetKcal
+import de.suadin.moti.domain.cumulativeSustainableKg
 import de.suadin.moti.domain.formatKg
 import de.suadin.moti.domain.formatVolume
 import de.suadin.moti.domain.signedKcal
@@ -53,6 +55,7 @@ import java.util.concurrent.TimeUnit
 @Composable
 fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val entries by viewModel.entries.collectAsState()
+    val weights by viewModel.weights.collectAsState()
     val latestWeight by viewModel.latestWeight.collectAsState()
 
     var showDialog by remember { mutableStateOf(false) }
@@ -64,7 +67,11 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val net30 = remember(entries, now) {
         balancedKcal(entries.filter { it.timestamp >= now - TimeUnit.DAYS.toMillis(30) })
     }
-    val cumulative = remember(entries, now) { cumulativeNetKcal(entries, days = 30, now = now) }
+    val kg7 = remember(net7) { sustainableKgVsTarget(net7, 7) }
+    val kg30 = remember(net30) { sustainableKgVsTarget(net30, 30) }
+    val cumulativeKg = remember(entries, now) { cumulativeSustainableKg(entries, days = 30, now = now) }
+    val measured7 = remember(weights, now) { measuredChange(weights, now, 7) }
+    val measured30 = remember(weights, now) { measuredChange(weights, now, 30) }
     val recent = remember(entries) { entries.take(20) }
 
     LazyColumn(
@@ -72,12 +79,12 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { StatsCard(net7 = net7, net30 = net30) }
-        item { ChartCard(cumulative) }
+        item { StatsCard(kg7 = kg7, net7 = net7, kg30 = kg30, net30 = net30) }
+        item { ChartCard(cumulativeKg) }
+        item { ComparisonCard(measured7, kg7, measured30, kg30) }
         item {
             WeightCard(
                 realKg = latestWeight?.kg,
-                sustainableKg30 = sustainableKgVsTarget(net30, 30),
                 onAdd = { showDialog = true },
             )
         }
@@ -103,20 +110,28 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     }
 }
 
+private fun measuredChange(weights: List<RealWeight>, now: Long, days: Int): Double? {
+    if (weights.isEmpty()) return null
+    val windowStart = now - TimeUnit.DAYS.toMillis(days.toLong())
+    val first = weights.firstOrNull { it.timestamp >= windowStart } ?: weights.first()
+    val last = weights.last()
+    return if (first.id == last.id) null else last.kg - first.kg
+}
+
 @Composable
-private fun StatsCard(net7: Int, net30: Int) {
+private fun StatsCard(kg7: Double, net7: Int, kg30: Double, net30: Int) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Fortschritt", style = MaterialTheme.typography.labelLarge)
-            StatRow("Letzte 7 Tage", net7, days = 7)
+            StatRow("Letzte 7 Tage", kg7, net7)
             HorizontalDivider()
-            StatRow("Letzte 30 Tage", net30, days = 30)
+            StatRow("Letzte 30 Tage", kg30, net30)
         }
     }
 }
 
 @Composable
-private fun StatRow(label: String, net: Int, days: Int) {
+private fun StatRow(label: String, kg: Double, net: Int) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -125,12 +140,13 @@ private fun StatRow(label: String, net: Int, days: Int) {
         Text(label, style = MaterialTheme.typography.bodyLarge)
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = formatKcal(net),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                text = formatKg(kg),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = kgColor(kg),
             )
             Text(
-                text = "nachhaltig ${formatKg(sustainableKgVsTarget(net, days))}",
+                text = formatKcal(net),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -139,18 +155,25 @@ private fun StatRow(label: String, net: Int, days: Int) {
 }
 
 @Composable
-private fun ChartCard(cumulative: List<Int>) {
+private fun kgColor(kg: Double): Color = when {
+    kg > 0.0001 -> MaterialTheme.colorScheme.error
+    kg < -0.0001 -> Color(0xFF2E7D32)
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+@Composable
+private fun ChartCard(cumulativeKg: List<Double>) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text("Kalorien-Saldo, 30 Tage", style = MaterialTheme.typography.titleMedium)
+            Text("Nachhaltige Kilos, 30 Tage", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Kumuliert · Zufuhr − Verbrauch",
+                text = "Kumuliert · relativ zum Tagesziel",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
-            ProgressChart(values = cumulative.map { it.toFloat() })
+            ProgressChart(values = cumulativeKg.map { it.toFloat() }, unit = " kg")
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("vor 30 Tagen", style = MaterialTheme.typography.labelSmall)
@@ -161,11 +184,48 @@ private fun ChartCard(cumulative: List<Int>) {
 }
 
 @Composable
-private fun WeightCard(realKg: Double?, sustainableKg30: Double, onAdd: () -> Unit) {
+private fun ComparisonCard(
+    measured7: Double?,
+    kg7: Double,
+    measured30: Double?,
+    kg30: Double,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Gewicht: gemessen vs. errechnet", style = MaterialTheme.typography.titleMedium)
+            CompareRow("Letzte 7 Tage", measured7, kg7)
+            HorizontalDivider()
+            CompareRow("Letzte 30 Tage", measured30, kg30)
+        }
+    }
+}
+
+@Composable
+private fun CompareRow(label: String, measured: Double?, calculated: Double) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.titleSmall)
+        if (measured != null) {
+            val diff = measured - calculated
+            Text(
+                text = "gemessen ${formatKg(measured)} · errechnet ${formatKg(calculated)} · Δ ${formatKg(diff)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                text = "errechnet ${formatKg(calculated)} · gemessen: noch keine Daten",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeightCard(realKg: Double?, onAdd: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Gewicht", style = MaterialTheme.typography.titleMedium)
-            Text("Nachhaltig (aus Kalorien): ${formatKg(sustainableKg30)}")
             Text(
                 text = if (realKg != null) {
                     "Real gewogen: ${formatRealKg(realKg)}"
