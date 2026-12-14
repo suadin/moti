@@ -77,29 +77,44 @@ fun cumulativeSustainableKg(
     }
 }
 
+/** Ein Punkt der berechneten Tageslinie. */
+data class CalculatedWeight(
+    val day: Float,
+    val kg: Double,
+    val dayIndex: Int,
+)
+
 /**
- * Berechnetes Gewicht je Tag seit [startTimestamp], startend bei [startKg].
- * An Tagen mit Einträgen bewegt es sich je nach Saldo, leere Tage bleiben flach.
+ * Berechnetes Gewicht je Tag seit [startTimestamp], startend beim Messwert [startKg].
+ * Liefert den Ankerpunkt (Messwert), je einen Punkt am Tageswechsel und den
+ * aktuellen Stand von heute. An Tagen ohne Einträge bleibt die Linie flach.
  */
 fun calculatedWeightSeries(
     entries: List<LogEntry>,
     startKg: Double,
     startTimestamp: Long,
     now: Long = System.currentTimeMillis(),
-): List<Double> {
+): List<CalculatedWeight> {
     val startDay = startOfTodayMillis(startTimestamp)
-    val todayDay = startOfTodayMillis(now)
-    val dayCount = ((todayDay - startDay) / DAY_MS).toInt() + 1
+    val todayStart = startOfTodayMillis(now)
+    val dayCount = ((todayStart - startDay) / DAY_MS).toInt() + 1
     val byDay = entries.groupBy { startOfTodayMillis(it.timestamp) }
-    fun change(dayEntries: List<LogEntry>): Double =
-        (netKcal(dayEntries) - fluidBonusKcal(fluidMl(dayEntries)) - DAILY_TARGET_KCAL) / KCAL_PER_KG
-
-    var weight = startKg
-    return List(dayCount) { i ->
-        val dayEntries = byDay[startDay + i * DAY_MS].orEmpty()
-        if (dayEntries.isNotEmpty()) weight += change(dayEntries)
-        weight
+    fun change(dayStart: Long): Double {
+        val dayEntries = byDay[dayStart].orEmpty()
+        if (dayEntries.isEmpty()) return 0.0
+        return (netKcal(dayEntries) - fluidBonusKcal(fluidMl(dayEntries)) - DAILY_TARGET_KCAL) / KCAL_PER_KG
     }
+    fun dayPosition(millis: Long): Float =
+        ((millis - startTimestamp).toFloat() / DAY_MS).coerceAtLeast(0f)
+
+    val points = mutableListOf(CalculatedWeight(day = 0f, kg = startKg, dayIndex = 0))
+    var weight = startKg
+    for (i in 0 until dayCount) {
+        weight += change(startDay + i * DAY_MS)
+        val millis = if (i < dayCount - 1) startDay + (i + 1) * DAY_MS else now
+        points += CalculatedWeight(day = dayPosition(millis), kg = weight, dayIndex = i)
+    }
+    return points
 }
 
 /**

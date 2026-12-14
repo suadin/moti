@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.8.5 – 14.12.2026
+
+- Weiße Linie startet exakt am Messpunkt und folgt dann der Tagesbilanz
+  (Anker → Ende gestern → heute).
+- Graph-Werte per Finger: Datum, kg und „gemessen/berechnet“.
+- Verlauf nutzt mehr Breite, damit Tagesbewegungen sichtbar werden.
+- Prognose startet am berechneten heutigen Gewicht.
+
 ## 0.8.4 – 14.12.2026
 
 - Weiße Tageslinie reagiert jetzt sofort auf den jeweiligen Tag

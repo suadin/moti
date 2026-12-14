@@ -89,7 +89,9 @@ Eintrag an.
 - **Rückgängig:** Der letzte Eintrag erscheint direkt unter der Tagesbilanz
   und lässt sich mit einem Tipp wieder löschen.
 - **Verlauf:** Saldo der letzten 7/30 Tage, kumulierter Verlauf als Graph,
-  reale Kilos und die letzten Einträge (löschbar).
+  reale Kilos und die letzten Einträge (löschbar). Der Finger auf dem Graphen
+  zeigt Datum und kg des nächstgelegenen Punkts; im Querformat füllt der Graph
+  den Bildschirm.
 - **Kartei:** Die Startwerte sind bewusst grob und lassen sich später anpassen.
 
 ### Berechnung

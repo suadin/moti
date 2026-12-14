@@ -51,6 +51,7 @@ import de.suadin.moti.domain.dailyKgTrend
 import de.suadin.moti.domain.formatKg
 import de.suadin.moti.domain.formatVolume
 import de.suadin.moti.domain.signedKcal
+import de.suadin.moti.domain.startOfTodayMillis
 import de.suadin.moti.domain.sustainableKgVsTarget
 import de.suadin.moti.domain.DAY_MILLIS
 import java.text.SimpleDateFormat
@@ -85,19 +86,35 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val todayDay = ((now - startTime).toFloat() / DAY_MILLIS).coerceAtLeast(0f)
     val trend7 = remember(entries, now) { dailyKgTrend(entries, now, 7) }
     val trend28 = remember(entries, now) { dailyKgTrend(entries, now, 28) }
-    val forecast7 = currentKg + trend7 * 28
-    val forecast28 = currentKg + trend28 * 28
     val stableGoalKg = 83.0
     val ultimateGoalKg = 78.0
     val noGoKg = 100.0
     val yMinKg = 75.0
     val measuredSamples = remember(weights, startTime) {
-        weights.map { WeightSample(day = ((it.timestamp - startTime).toFloat() / DAY_MILLIS), kg = it.kg.toFloat()) }
+        weights.map {
+            WeightSample(
+                day = ((it.timestamp - startTime).toFloat() / DAY_MILLIS),
+                kg = it.kg.toFloat(),
+                dateMillis = it.timestamp,
+                measured = true,
+            )
+        }
     }
     val calculatedSamples = remember(entries, weights, now) {
-        calculatedWeightSeries(entries, startKg, startTime, now)
-            .mapIndexed { i, kg -> WeightSample(day = i.toFloat(), kg = kg.toFloat()) }
+        val startDay = startOfTodayMillis(startTime)
+        calculatedWeightSeries(entries, startKg, startTime, now).map {
+            WeightSample(
+                day = it.day,
+                kg = it.kg.toFloat(),
+                dateMillis = startDay + it.dayIndex * DAY_MILLIS,
+                measured = false,
+            )
+        }
     }
+    // Prognose beginnt dort, wo die weiße Tageslinie heute endet.
+    val chartKg = calculatedSamples.lastOrNull()?.kg?.toDouble() ?: currentKg
+    val forecast7 = chartKg + trend7 * 28
+    val forecast28 = chartKg + trend28 * 28
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -108,7 +125,7 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
                 measured = measuredSamples,
                 calculated = calculatedSamples,
                 todayDay = todayDay,
-                currentKg = currentKg.toFloat(),
+                currentKg = chartKg.toFloat(),
                 trend7 = trend7.toFloat(),
                 trend28 = trend28.toFloat(),
                 noGoKg = noGoKg.toFloat(),
@@ -139,7 +156,7 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
                     measured = measuredSamples,
                     calculated = calculatedSamples,
                     todayDay = todayDay,
-                    currentKg = currentKg.toFloat(),
+                    currentKg = chartKg.toFloat(),
                     trend7 = trend7.toFloat(),
                     trend28 = trend28.toFloat(),
                     noGoKg = noGoKg.toFloat(),
@@ -275,7 +292,7 @@ private fun WeightChartCard(
             Text("Gewicht & Prognose", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "weiß = gemessen · rot = No-Go · grün = Ziel · lila = Prognose",
+                text = "weiß = gemessen · rot = No-Go · grün = Ziel · lila = Prognose\nFinger auf den Graphen zeigt Datum und kg",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
