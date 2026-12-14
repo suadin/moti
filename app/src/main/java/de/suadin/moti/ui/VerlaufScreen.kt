@@ -45,7 +45,7 @@ import de.suadin.moti.domain.cumulativeNetKcal
 import de.suadin.moti.domain.formatKg
 import de.suadin.moti.domain.formatVolume
 import de.suadin.moti.domain.signedKcal
-import de.suadin.moti.domain.sustainableKg
+import de.suadin.moti.domain.sustainableKgVsTarget
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -77,7 +77,7 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
         item {
             WeightCard(
                 realKg = latestWeight?.kg,
-                sustainableKg30 = sustainableKg(net30),
+                sustainableKg30 = sustainableKgVsTarget(net30, 30),
                 onAdd = { showDialog = true },
             )
         }
@@ -108,15 +108,15 @@ private fun StatsCard(net7: Int, net30: Int) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Fortschritt", style = MaterialTheme.typography.labelLarge)
-            StatRow("Letzte 7 Tage", net7)
+            StatRow("Letzte 7 Tage", net7, days = 7)
             HorizontalDivider()
-            StatRow("Letzte 30 Tage", net30)
+            StatRow("Letzte 30 Tage", net30, days = 30)
         }
     }
 }
 
 @Composable
-private fun StatRow(label: String, net: Int) {
+private fun StatRow(label: String, net: Int, days: Int) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -130,7 +130,7 @@ private fun StatRow(label: String, net: Int) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "nachhaltig ${formatKg(sustainableKg(net))}",
+                text = "nachhaltig ${formatKg(sustainableKgVsTarget(net, days))}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -145,7 +145,7 @@ private fun ChartCard(cumulative: List<Int>) {
             Text("Kalorien-Saldo, 30 Tage", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Kumuliert · 0-Linie = unverändert",
+                text = "Kumuliert · Zufuhr − Verbrauch",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

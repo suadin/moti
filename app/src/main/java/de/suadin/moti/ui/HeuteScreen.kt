@@ -44,7 +44,7 @@ import de.suadin.moti.domain.fluidMl
 import de.suadin.moti.domain.formatKg
 import de.suadin.moti.domain.formatVolume
 import de.suadin.moti.domain.startOfDayMillis
-import de.suadin.moti.domain.sustainableKg
+import de.suadin.moti.domain.sustainableKgVsTarget
 import de.suadin.moti.domain.DAY_MILLIS
 import de.suadin.moti.domain.DAILY_TARGET_KCAL
 import java.text.SimpleDateFormat
@@ -142,7 +142,7 @@ private fun SummaryCard(title: String, netKcal: Int, fluidToday: Int) {
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "nachhaltig ${formatKg(sustainableKg(netKcal))}",
+                text = "nachhaltig ${formatKg(sustainableKgVsTarget(netKcal))}",
                 style = MaterialTheme.typography.titleMedium,
             )
             Spacer(Modifier.height(4.dp))

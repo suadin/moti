@@ -39,6 +39,16 @@ class ProgressTest {
     }
 
     @Test
+    fun `nachhaltig relativ zum tagesziel`() {
+        // Ziel exakt erreicht → halten
+        assertEquals(0.0, sustainableKgVsTarget(2000, 1), 0.0001)
+        // 1010 kcal unter Ziel → abnehmen (negativ)
+        assertEquals(-1010.0 / 7000.0, sustainableKgVsTarget(990, 1), 0.0001)
+        // 800 kcal über Ziel → zunehmen (positiv)
+        assertEquals(800.0 / 7000.0, sustainableKgVsTarget(2800, 1), 0.0001)
+    }
+
+    @Test
     fun `fluessigkeit zaehlt wie essen, aber ohne sport`() {
         val entries = listOf(
             LogEntry(name = "Monster", kcal = 210, type = EntryType.FLUID, timestamp = 0L, volumeMl = 500),

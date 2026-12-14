@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.7.2 – 14.12.2026
+
+- „Nachhaltig" rechnet jetzt relativ zum Tagesziel (vorher gegen 0), daher
+  stimmt die Richtung von Zunahme/Abnahme. Chart-Beschriftung korrigiert.
+
 ## 0.7.1 – 14.12.2026
 
 - Nachhaltige Kilos mit zwei Nachkommastellen (z. B. „+0,07 kg").

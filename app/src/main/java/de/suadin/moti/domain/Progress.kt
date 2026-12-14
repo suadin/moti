@@ -59,6 +59,13 @@ fun sustainableKg(netKcal: Int): Double = netKcal / KCAL_PER_KG
 
 fun sustainableKg(netKcal: Long): Double = netKcal.toDouble() / KCAL_PER_KG
 
+/**
+ * Nachhaltige kg-Änderung relativ zum Tagesziel über [days] Tage.
+ * 0 = gehalten; positiv = zugenommen, negativ = abgenommen.
+ */
+fun sustainableKgVsTarget(balanceKcal: Int, days: Int = 1): Double =
+    (balanceKcal - DAILY_TARGET_KCAL * days) / KCAL_PER_KG
+
 /** Formatiert als "+0,50 kg" bzw. "-1,20 kg" (zwei Nachkommastellen). */
 fun formatKg(kg: Double): String {
     val rounded = kotlin.math.round(kg * 100) / 100.0
