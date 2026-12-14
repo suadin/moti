@@ -82,9 +82,10 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val trend = remember(entries, now) { dailyKgTrend(entries, now) }
     val forecast7 = currentKg + trend * 7
     val forecast28 = currentKg + trend * 28
-    val target7Kg = startKg - 1.0
-    val target28Kg = startKg - 3.0
+    val stableGoalKg = 83.0
+    val ultimateGoalKg = 78.0
     val noGoKg = 100.0
+    val yMinKg = 75.0
     val measuredSamples = remember(weights, startTime) {
         weights.map { WeightSample(day = ((it.timestamp - startTime).toFloat() / DAY_MILLIS), kg = it.kg.toFloat()) }
     }
@@ -97,8 +98,10 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
         item { StatsCard(kg7 = kg7, net7 = net7, kg30 = kg30, net30 = net30) }
         item {
             PrognoseCard(
-                target7Kg = target7Kg, forecast7 = forecast7,
-                target28Kg = target28Kg, forecast28 = forecast28,
+                forecast7 = forecast7,
+                forecast28 = forecast28,
+                stableGoalKg = stableGoalKg,
+                ultimateGoalKg = ultimateGoalKg,
             )
         }
         item {
@@ -109,9 +112,10 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
                 currentKg = currentKg.toFloat(),
                 forecast7 = forecast7.toFloat(),
                 forecast28 = forecast28.toFloat(),
-                target7Kg = target7Kg.toFloat(),
-                target28Kg = target28Kg.toFloat(),
                 noGoKg = noGoKg.toFloat(),
+                stableGoalKg = stableGoalKg.toFloat(),
+                ultimateGoalKg = ultimateGoalKg.toFloat(),
+                yMin = yMinKg.toFloat(),
             )
         }
         item { ComparisonCard(measured7, kg7, measured30, kg30) }
@@ -196,24 +200,24 @@ private fun kgColor(kg: Double): Color = when {
 
 @Composable
 private fun PrognoseCard(
-    target7Kg: Double,
     forecast7: Double,
-    target28Kg: Double,
     forecast28: Double,
+    stableGoalKg: Double,
+    ultimateGoalKg: Double,
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Ziele & Prognose", style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "7 Tage:  Ziel ${formatRealKg(target7Kg)}  ·  Prognose ${formatRealKg(forecast7)}",
+                text = "Stabiles Ziel: ${formatRealKg(stableGoalKg)}  ·  Ultimatives Ziel: ${formatRealKg(ultimateGoalKg)}",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = "28 Tage: Ziel ${formatRealKg(target28Kg)}  ·  Prognose ${formatRealKg(forecast28)}",
+                text = "Prognose: ${formatRealKg(forecast7)} in 7 Tagen · ${formatRealKg(forecast28)} in 28 Tagen",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = "No-Go-Grenze: 100,0 kg",
+                text = "No-Go-Grenze: ${formatRealKg(100.0)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -229,16 +233,17 @@ private fun WeightChartCard(
     currentKg: Float,
     forecast7: Float,
     forecast28: Float,
-    target7Kg: Float,
-    target28Kg: Float,
     noGoKg: Float,
+    stableGoalKg: Float,
+    ultimateGoalKg: Float,
+    yMin: Float,
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text("Gewicht & Prognose", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Start ${formatRealKg(startKg.toDouble())} · rot = No-Go, grün = Ziel, lila = Prognose",
+                text = "rot = No-Go · grün = Ziel · lila = Prognose",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -250,9 +255,10 @@ private fun WeightChartCard(
                 currentKg = currentKg,
                 forecast7 = forecast7,
                 forecast28 = forecast28,
-                target7Kg = target7Kg,
-                target28Kg = target28Kg,
                 noGoKg = noGoKg,
+                stableGoalKg = stableGoalKg,
+                ultimateGoalKg = ultimateGoalKg,
+                yMin = yMin,
             )
         }
     }

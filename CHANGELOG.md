@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.8.1 – 14.12.2026
+
+- Graph: Y-Achse ab 75 kg, Ziele 83 kg (stabil) und 78 kg (ultimativ),
+  Referenzlinien jetzt solide statt gestrichelt.
+
 ## 0.8.0 – 14.12.2026
 
 - Gewichts-Graph mit Prognose: startet beim ersten Messwert (98 kg),

@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -24,9 +23,9 @@ data class WeightSample(val day: Float, val kg: Float)
 
 /**
  * Gewichts-Graph mit Prognose:
- * - Start beim ersten Messwert, Y-Achse bis Start +5 kg.
- * - rote gestrichelte No-Go-Linie (100 kg), grüne Ziellinien (7/28 Tage).
- * - gemessene Gewichte als Linie, Prognose als gestrichelte Fortschreibung.
+ * - Y-Achse von [yMin] bis Start +5 kg, Start beim ersten Messwert.
+ * - rote No-Go-Linie, grüne Ziellinien (stabil/ultimativ), Prognose in Lila.
+ * - alle Referenzlinien solide.
  */
 @Composable
 fun WeightChart(
@@ -36,9 +35,10 @@ fun WeightChart(
     currentKg: Float,
     forecast7: Float,
     forecast28: Float,
-    target7Kg: Float,
-    target28Kg: Float,
     noGoKg: Float,
+    stableGoalKg: Float,
+    ultimateGoalKg: Float,
+    yMin: Float,
     modifier: Modifier = Modifier,
 ) {
     val lineColor = MaterialTheme.colorScheme.primary
@@ -46,11 +46,10 @@ fun WeightChart(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val noGoColor = Color(0xFFD32F2F)
-    val targetColor = Color(0xFF2E7D32)
+    val goalColor = Color(0xFF2E7D32)
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
 
-    val yMin = startKg - 5f
     val yMax = startKg + 5f
     val xMax = (todayDay + 28f).coerceAtLeast(todayDay + 1f)
 
@@ -73,39 +72,34 @@ fun WeightChart(
             val layout = textMeasurer.measure(AnnotatedString(text), labelStyle)
             drawText(
                 layout,
-                topLeft = Offset((x - layout.size.width / 2f).coerceAtLeast(plotLeft), size.height - layout.size.height - 2f),
+                topLeft = Offset(
+                    (x - layout.size.width / 2f).coerceAtLeast(plotLeft),
+                    size.height - layout.size.height - 2f,
+                ),
             )
         }
 
-        // Horizontale Referenzlinien + Y-Beschriftung
-        fun hLine(kg: Float, color: Color, dashed: Boolean, width: Float = 1f) {
+        fun hLine(kg: Float, color: Color, width: Float) {
             val y = yOf(kg)
-            if (dashed) {
-                drawLine(
-                    color = color,
-                    start = Offset(plotLeft, y),
-                    end = Offset(plotRight, y),
-                    strokeWidth = width,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
-                )
-            } else {
-                drawLine(color, Offset(plotLeft, y), Offset(plotRight, y), width)
-            }
+            drawLine(color, Offset(plotLeft, y), Offset(plotRight, y), width)
         }
 
-        hLine(yMax, gridColor, false)
-        hLine(startKg, gridColor, false)
-        hLine(yMin, gridColor, false)
+        // Gitterlinien
+        hLine(yMax, gridColor, 1f)
+        hLine(startKg, gridColor, 1f)
+        hLine(yMin, gridColor, 1f)
         yLabel(String.format(Locale.GERMANY, "%.0f", yMax), yOf(yMax))
         yLabel(String.format(Locale.GERMANY, "%.0f", yMin), yOf(yMin))
 
-        // No-Go (rot, gestrichelt)
-        hLine(noGoKg, noGoColor, true, 2f)
+        // No-Go (rot, solide)
+        hLine(noGoKg, noGoColor, 2f)
         yLabel("100", yOf(noGoKg))
 
-        // Ziele (grün, gestrichelt)
-        hLine(target7Kg, targetColor, true, 1.5f)
-        hLine(target28Kg, targetColor, true, 1.5f)
+        // Ziele (grün, solide)
+        hLine(stableGoalKg, goalColor, 1.5f)
+        yLabel("83", yOf(stableGoalKg))
+        hLine(ultimateGoalKg, goalColor, 1.5f)
+        yLabel("78", yOf(ultimateGoalKg))
 
         // Gemessene Gewichte als Linie + Punkte
         if (measured.size >= 2) {
@@ -121,23 +115,15 @@ fun WeightChart(
             drawCircle(lineColor, radius = 4.dp.toPx(), center = Offset(xOf(sample.day), yOf(sample.kg)))
         }
 
-        // Prognose (gestrichelt) von heute bis +7 und +28 Tage
+        // Prognose (lila, solide) von heute bis +7 und +28 Tage
         val forecastPath = Path().apply {
             moveTo(xOf(todayDay), yOf(currentKg))
             lineTo(xOf(todayDay + 7f), yOf(forecast7))
             lineTo(xOf(todayDay + 28f), yOf(forecast28))
         }
-        drawPath(
-            path = forecastPath,
-            color = forecastColor,
-            style = Stroke(width = 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f))),
-        )
+        drawPath(path = forecastPath, color = forecastColor, style = Stroke(width = 3f))
         drawCircle(forecastColor, radius = 4.dp.toPx(), center = Offset(xOf(todayDay + 7f), yOf(forecast7)))
         drawCircle(forecastColor, radius = 4.dp.toPx(), center = Offset(xOf(todayDay + 28f), yOf(forecast28)))
-
-        // Zielpunkte
-        drawCircle(targetColor, radius = 4.dp.toPx(), center = Offset(xOf(todayDay + 7f), yOf(target7Kg)))
-        drawCircle(targetColor, radius = 4.dp.toPx(), center = Offset(xOf(todayDay + 28f), yOf(target28Kg)))
 
         // X-Achsen-Beschriftung
         xLabel("Start", xOf(0f))
