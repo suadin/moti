@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.1 – 14.12.2026
+
+- Nachhaltige Kilos mit zwei Nachkommastellen (z. B. „+0,07 kg").
+
 ## 0.7.0 – 14.12.2026
 
 - Nachpflegen: Tages-Wähler (Heute, Gestern, Vorgestern, vor 3 T.).

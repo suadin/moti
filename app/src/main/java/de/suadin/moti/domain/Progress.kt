@@ -59,11 +59,11 @@ fun sustainableKg(netKcal: Int): Double = netKcal / KCAL_PER_KG
 
 fun sustainableKg(netKcal: Long): Double = netKcal.toDouble() / KCAL_PER_KG
 
-/** Formatiert als "+0,5 kg" bzw. "-1,2 kg". */
+/** Formatiert als "+0,50 kg" bzw. "-1,20 kg" (zwei Nachkommastellen). */
 fun formatKg(kg: Double): String {
-    val rounded = kotlin.math.round(kg * 10) / 10
+    val rounded = kotlin.math.round(kg * 100) / 100.0
     val sign = if (rounded > 0) "+" else ""
-    return sign + String.format(Locale.GERMANY, "%.1f", rounded) + " kg"
+    return sign + String.format(Locale.GERMANY, "%.2f", rounded) + " kg"
 }
 
 /** "500 ml" unter einem Liter, sonst "1,5 l". */

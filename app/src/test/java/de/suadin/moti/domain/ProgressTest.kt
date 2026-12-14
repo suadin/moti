@@ -90,8 +90,9 @@ class ProgressTest {
 
     @Test
     fun `format signiert und deutsch`() {
-        assertEquals("-1,2 kg", formatKg(-1.2))
-        assertEquals("+0,5 kg", formatKg(0.5))
-        assertEquals("0,0 kg", formatKg(0.0))
+        assertEquals("-1,20 kg", formatKg(-1.2))
+        assertEquals("+0,50 kg", formatKg(0.5))
+        assertEquals("0,00 kg", formatKg(0.0))
+        assertEquals("+0,07 kg", formatKg(0.0714))
     }
 }
