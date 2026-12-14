@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.8.3 – 14.12.2026
+
+- Weiße Tageslinie im Graph: startet beim Messwert und bewegt sich täglich
+  je nach Saldo (leere Tage bleiben flach).
+
 ## 0.8.2 – 14.12.2026
 
 - Graph: dunkler Hintergrund, weiße dicke Messlinie mit weißen Punkten.

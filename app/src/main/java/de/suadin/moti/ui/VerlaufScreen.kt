@@ -46,6 +46,7 @@ import de.suadin.moti.data.EntryType
 import de.suadin.moti.data.LogEntry
 import de.suadin.moti.data.RealWeight
 import de.suadin.moti.domain.balancedKcal
+import de.suadin.moti.domain.calculatedWeightSeries
 import de.suadin.moti.domain.dailyKgTrend
 import de.suadin.moti.domain.formatKg
 import de.suadin.moti.domain.formatVolume
@@ -93,6 +94,10 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val measuredSamples = remember(weights, startTime) {
         weights.map { WeightSample(day = ((it.timestamp - startTime).toFloat() / DAY_MILLIS), kg = it.kg.toFloat()) }
     }
+    val calculatedSamples = remember(entries, weights, now) {
+        calculatedWeightSeries(entries, startKg, startTime, now)
+            .mapIndexed { i, kg -> WeightSample(day = i.toFloat(), kg = kg.toFloat()) }
+    }
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -101,6 +106,7 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
             WeightChart(
                 startKg = startKg.toFloat(),
                 measured = measuredSamples,
+                calculated = calculatedSamples,
                 todayDay = todayDay,
                 currentKg = currentKg.toFloat(),
                 trend7 = trend7.toFloat(),
@@ -131,6 +137,7 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
                 WeightChartCard(
                     startKg = startKg.toFloat(),
                     measured = measuredSamples,
+                    calculated = calculatedSamples,
                     todayDay = todayDay,
                     currentKg = currentKg.toFloat(),
                     trend7 = trend7.toFloat(),
@@ -253,6 +260,7 @@ private fun PrognoseCard(
 private fun WeightChartCard(
     startKg: Float,
     measured: List<WeightSample>,
+    calculated: List<WeightSample>,
     todayDay: Float,
     currentKg: Float,
     trend7: Float,
@@ -275,6 +283,7 @@ private fun WeightChartCard(
             WeightChart(
                 startKg = startKg,
                 measured = measured,
+                calculated = calculated,
                 todayDay = todayDay,
                 currentKg = currentKg,
                 trend7 = trend7,

@@ -78,6 +78,33 @@ fun cumulativeSustainableKg(
 }
 
 /**
+ * Berechnetes Gewicht je Tag seit [startTimestamp], startend bei [startKg].
+ * An Tagen mit Einträgen bewegt es sich je nach Saldo, leere Tage bleiben flach.
+ */
+fun calculatedWeightSeries(
+    entries: List<LogEntry>,
+    startKg: Double,
+    startTimestamp: Long,
+    now: Long = System.currentTimeMillis(),
+): List<Double> {
+    val startDay = startOfTodayMillis(startTimestamp)
+    val todayDay = startOfTodayMillis(now)
+    val dayCount = ((todayDay - startDay) / DAY_MS).toInt() + 1
+    val byDay = entries.groupBy { startOfTodayMillis(it.timestamp) }
+    fun change(dayEntries: List<LogEntry>): Double =
+        (netKcal(dayEntries) - fluidBonusKcal(fluidMl(dayEntries)) - DAILY_TARGET_KCAL) / KCAL_PER_KG
+
+    var weight = startKg
+    return List(dayCount) { i ->
+        if (i > 0) {
+            val prev = byDay[startDay + (i - 1) * DAY_MS].orEmpty()
+            if (prev.isNotEmpty()) weight += change(prev)
+        }
+        weight
+    }
+}
+
+/**
  * Prognose-Rate: durchschnittliche nachhaltige kg-Änderung pro aktivem Tag
  * über die letzten [windowDays] Tage (Tage mit Einträgen). Leere Tage werden
  * nicht als Defizit gewertet.

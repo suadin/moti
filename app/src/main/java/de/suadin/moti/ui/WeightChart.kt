@@ -29,6 +29,7 @@ data class WeightSample(val day: Float, val kg: Float)
 fun WeightChart(
     startKg: Float,
     measured: List<WeightSample>,
+    calculated: List<WeightSample>,
     todayDay: Float,
     currentKg: Float,
     trend7: Float,
@@ -127,16 +128,18 @@ fun WeightChart(
         prognosis(trend7, dashed = false)
         prognosis(trend28, dashed = true)
 
-        // Tatsächliche Messwerte: weiße, dicke Linie + weiße Punkte
-        if (measured.size >= 2) {
+        // Berechnete Tageslinie: weiß und dick, beginnt beim Startgewicht
+        if (calculated.size >= 2) {
             val path = Path()
-            measured.forEachIndexed { index, sample ->
+            calculated.forEachIndexed { index, sample ->
                 val x = xOf(sample.day)
                 val y = yOf(sample.kg)
                 if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             drawPath(path, measuredColor, style = Stroke(width = 7f))
         }
+
+        // Tatsächliche Messpunkte: weiße Punkte
         measured.forEach { sample ->
             drawCircle(measuredColor, radius = 5.dp.toPx(), center = Offset(xOf(sample.day), yOf(sample.kg)))
         }
