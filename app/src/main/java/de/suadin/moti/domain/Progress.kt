@@ -17,10 +17,10 @@ const val FLUID_BONUS_KCAL: Int = 50
 const val MISSED_DAY_KCAL: Int = 3000
 
 /**
- * Fester Tagesumsatz als Referenzlinie: Grundumsatz ~1920 kcal plus leichte
- * Bewegung (Faktor 1,2). 98 kg, 182 cm, 40 Jahre. Später einstellbar.
+ * Fester Tagesumsatz als Referenzlinie (Grundumsatz, 98 kg, 182 cm, 40 Jahre).
+ * Später einstellbar.
  */
-const val DAILY_TARGET_KCAL: Int = 2300
+const val DAILY_TARGET_KCAL: Int = 2000
 
 /** Essen und Flüssigkeit zählen positiv, Aktivität negativ. kcal ist positiv gespeichert. */
 fun signedKcal(type: EntryType, kcal: Int): Int =

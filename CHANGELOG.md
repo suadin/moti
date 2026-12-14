@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.6.4 – 14.12.2026
+
+- Laufen 30 min: 150 kcal, Tagesziel 2.000 kcal, Yogurt 200 kcal,
+  Holy Energy 0,6 l: 80 kcal.
+
 ## 0.6.3 – 13.12.2026
 
 - Neues 1×1-Refresh-Widget: aktualisiert alle moti-Widgets.

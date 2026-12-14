@@ -95,7 +95,7 @@ Eintrag an.
 ```
 Saldo        = Summe(Essen + Getränke) − Summe(Aktivität)
 nachhaltig   = Saldo ÷ 7000            → kg Fett (positiv = zugenommen)
-Tagesziel    = 2.300 kcal              → fester Referenzwert, später einstellbar
+Tagesziel    = 2.000 kcal              → fester Referenzwert, später einstellbar
 Flüssigkeit  = ab 2,0 l pro Tag: +50 kcal Verdauungsbonus (Schätzwert)
 Straftag     = 3.000 kcal              → für Wochen-/Monats-Tacho bei vergessenen Tagen
 ```
