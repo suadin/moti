@@ -80,19 +80,19 @@ class DatesTest {
     }
 
     @Test
-    fun `berechnetes gewicht startet beim messwert und bewegt sich je tag`() {
+    fun `berechnetes gewicht bewegt sich je tag hoch und runter`() {
         val now = 1_800_000_000_000L
         val today = startOfTodayMillis(now) + 1_000L
         val day1 = today - day
         val day0 = today - 2 * day
         val entries = listOf(
-            entry(day0, 2700, EntryType.ESSEN), // +700 → +0,1 kg
             entry(day1, 1300, EntryType.ESSEN), // −700 → −0,1 kg
+            entry(today, 2700, EntryType.ESSEN), // +700 → +0,1 kg
         )
         val series = calculatedWeightSeries(entries, 98.0, day0, now)
-        assertEquals(98.0, series[0], 0.0001)
-        assertEquals(98.0 + 700.0 / 7000.0, series[1], 0.0001)
-        assertEquals(98.0, series[2], 0.0001)
+        assertEquals(98.0, series[0], 0.0001)          // Start, kein Eintrag
+        assertEquals(98.0 - 0.1, series[1], 0.0001)    // runter nach Defizit
+        assertEquals(98.0, series[2], 0.0001)          // wieder hoch nach Überschuss
     }
 
     @Test

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.8.4 – 14.12.2026
+
+- Weiße Tageslinie reagiert jetzt sofort auf den jeweiligen Tag
+  (vorher hing sie einen Tag hinterher).
+
 ## 0.8.3 – 14.12.2026
 
 - Weiße Tageslinie im Graph: startet beim Messwert und bewegt sich täglich

@@ -96,10 +96,8 @@ fun calculatedWeightSeries(
 
     var weight = startKg
     return List(dayCount) { i ->
-        if (i > 0) {
-            val prev = byDay[startDay + (i - 1) * DAY_MS].orEmpty()
-            if (prev.isNotEmpty()) weight += change(prev)
-        }
+        val dayEntries = byDay[startDay + i * DAY_MS].orEmpty()
+        if (dayEntries.isNotEmpty()) weight += change(dayEntries)
         weight
     }
 }
