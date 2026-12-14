@@ -68,6 +68,7 @@ fun WeightChart(
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
     val tooltipStyle = TextStyle(fontSize = 11.sp, color = Color.White)
+    val prognosisLabelStyle = TextStyle(fontSize = 9.sp, color = prognosisColor)
 
     val yMax = startKg + 5f
     var touchX by remember { mutableStateOf<Float?>(null) }
@@ -156,18 +157,29 @@ fun WeightChart(
         hLine(stableGoalKg, goalColor, 2f, dashed = true)
         yLabel("83", yOf(stableGoalKg))
 
-        // Prognose-Linien: 7-Tage-Trend solide, 28-Tage-Trend gestrichelt
-        fun prognosis(kgPerDay: Float, dashed: Boolean) {
-            val endKg = currentKg + kgPerDay * 28f
+        // Prognose-Linien: 28-Tage-Trend 28 Tage gestrichelt, 7-Tage-Trend 7 Tage solide.
+        // Die 28-Tage-Linie wird zuerst gezeichnet, damit die 7-Tage-Linie oben liegt.
+        fun prognosis(days: Int, kgPerDay: Float, dashed: Boolean, label: String) {
+            val endKg = currentKg + kgPerDay * days
+            val endX = xOf(todayDay + days)
+            val endY = yOf(endKg)
             val path = Path().apply {
                 moveTo(xOf(todayDay), yOf(currentKg))
-                lineTo(xOf(todayDay + 28f), yOf(endKg))
+                lineTo(endX, endY)
             }
             val effect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(12f, 8f)) else null
             drawPath(path, prognosisColor, style = Stroke(width = 3f, pathEffect = effect))
+            drawCircle(prognosisColor, radius = 3.dp.toPx(), center = Offset(endX, endY))
+
+            val text = "$label: ${String.format(Locale.GERMANY, "%.2f kg", endKg)}"
+            val layout = textMeasurer.measure(AnnotatedString(text), prognosisLabelStyle)
+            val lx = (endX - layout.size.width).coerceIn(plotLeft, plotRight - layout.size.width)
+            val ly = (endY - layout.size.height - 8.dp.toPx())
+                .coerceIn(0f, size.height - layout.size.height - 20.dp.toPx())
+            drawText(layout, topLeft = Offset(lx, ly))
         }
-        prognosis(trend7, dashed = false)
-        prognosis(trend28, dashed = true)
+        prognosis(days = 28, kgPerDay = trend28, dashed = true, label = "28 T")
+        prognosis(days = 7, kgPerDay = trend7, dashed = false, label = "7 T")
 
         // Berechnete Tageslinie: weiß und dick, beginnt beim Messwert.
         if (calculated.size >= 2) {

@@ -113,7 +113,7 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     }
     // Prognose beginnt dort, wo die weiße Tageslinie heute endet.
     val chartKg = calculatedSamples.lastOrNull()?.kg?.toDouble() ?: currentKg
-    val forecast7 = chartKg + trend7 * 28
+    val forecast7 = chartKg + trend7 * 7
     val forecast28 = chartKg + trend28 * 28
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -261,7 +261,7 @@ private fun PrognoseCard(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = "Prognose in 28 Tagen: ${formatRealKg(forecast7)} (7-Tage-Trend) · ${formatRealKg(forecast28)} (28-Tage-Trend)",
+                text = "Prognose in 7 Tagen: ${formatRealKg(forecast7)} (7-Tage-Trend) · in 28 Tagen: ${formatRealKg(forecast28)} (28-Tage-Trend)",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
@@ -292,7 +292,7 @@ private fun WeightChartCard(
             Text("Gewicht & Prognose", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "weiß = gemessen · rot = No-Go · grün = Ziel · lila = Prognose\nFinger auf den Graphen zeigt Datum und kg",
+                text = "weiß = gemessen · rot = No-Go · grün = Ziel\nlila = Prognose: 7 T solide, 28 T gestrichelt\nFinger auf den Graphen zeigt Datum und kg",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

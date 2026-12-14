@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.8.6 – 14.12.2026
+
+- Prognose im Graph klarer: 7-Tage-Trend 7 Tage solide, 28-Tage-Trend
+  28 Tage gestrichelt; Endpunkte mit Datum und kg beschriftet.
+- Prognose-Karte zeigt 7-Tage- und 28-Tage-Prognose getrennt.
+
 ## 0.8.5 – 14.12.2026
 
 - Weiße Linie startet exakt am Messpunkt und folgt dann der Tagesbilanz
