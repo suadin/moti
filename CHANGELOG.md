@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.7.0 – 14.12.2026
+
+- Nachpflegen: Tages-Wähler (Heute, Gestern, Vorgestern, vor 3 T.).
+  Tippen bucht auf den gewählten Tag, Zähler und Bilanz zeigen diesen Tag.
+
 ## 0.6.4 – 14.12.2026
 
 - Laufen 30 min: 150 kcal, Tagesziel 2.000 kcal, Yogurt 200 kcal,

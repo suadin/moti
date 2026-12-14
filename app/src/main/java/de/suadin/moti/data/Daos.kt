@@ -42,8 +42,8 @@ interface LogDao {
     @Query("DELETE FROM log_entries WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT id FROM log_entries WHERE name = :name AND timestamp >= :since ORDER BY timestamp DESC, id DESC LIMIT 1")
-    suspend fun latestIdByNameSince(name: String, since: Long): Long?
+    @Query("SELECT id FROM log_entries WHERE name = :name AND timestamp >= :from AND timestamp < :to ORDER BY timestamp DESC, id DESC LIMIT 1")
+    suspend fun latestIdByNameBetween(name: String, from: Long, to: Long): Long?
 }
 
 @Dao

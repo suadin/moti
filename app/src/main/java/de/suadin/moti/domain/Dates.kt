@@ -7,6 +7,9 @@ import java.util.concurrent.TimeUnit
 
 private val DAY_MS: Long = TimeUnit.DAYS.toMillis(1)
 
+/** Millisekunden pro Tag, für die Oberfläche. */
+val DAY_MILLIS: Long = DAY_MS
+
 /** Beginn des heutigen Tages in lokaler Zeit. */
 fun startOfTodayMillis(now: Long = System.currentTimeMillis()): Long {
     val cal = Calendar.getInstance().apply {
@@ -18,6 +21,10 @@ fun startOfTodayMillis(now: Long = System.currentTimeMillis()): Long {
     }
     return cal.timeInMillis
 }
+
+/** Beginn des Tages vor [offsetDays] Tagen (0 = heute). */
+fun startOfDayMillis(offsetDays: Int, now: Long = System.currentTimeMillis()): Long =
+    startOfTodayMillis(now) - offsetDays * DAY_MS
 
 /**
  * Summe der Kalorien je Tag für die letzten [days] Tage, ältester Tag zuerst.

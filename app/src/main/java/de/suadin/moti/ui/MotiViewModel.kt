@@ -43,6 +43,16 @@ class MotiViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Bucht auf einen gewählten Tag (Nachpflegen), Uhrzeit bleibt die jetzige. */
+    fun logAt(preset: Preset, dayStart: Long) {
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val timeOfDay = now - startOfTodayMillis(now)
+            repository.logPreset(preset, at = dayStart + timeOfDay)
+            refreshWidgets()
+        }
+    }
+
     fun deleteEntry(id: Long) {
         viewModelScope.launch {
             repository.deleteEntry(id)
@@ -50,10 +60,10 @@ class MotiViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Langes Drücken auf ein Feld: nimmt den letzten heutigen Eintrag zurück. */
-    fun undoByName(name: String) {
+    /** Langes Drücken auf ein Feld: nimmt den letzten Eintrag des Tages zurück. */
+    fun undoByName(name: String, dayStart: Long, dayEnd: Long) {
         viewModelScope.launch {
-            repository.undoLatestByName(name, startOfTodayMillis())
+            repository.undoLatestByName(name, dayStart, dayEnd)
             refreshWidgets()
         }
     }

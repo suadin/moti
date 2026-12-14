@@ -16,13 +16,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,8 +43,9 @@ import de.suadin.moti.domain.fluidBonusKcal
 import de.suadin.moti.domain.fluidMl
 import de.suadin.moti.domain.formatKg
 import de.suadin.moti.domain.formatVolume
-import de.suadin.moti.domain.startOfTodayMillis
+import de.suadin.moti.domain.startOfDayMillis
 import de.suadin.moti.domain.sustainableKg
+import de.suadin.moti.domain.DAY_MILLIS
 import de.suadin.moti.domain.DAILY_TARGET_KCAL
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -50,17 +55,23 @@ fun HeuteScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val presets by viewModel.presets.collectAsState()
     val entries by viewModel.entries.collectAsState()
 
-    val startOfDay = remember { startOfTodayMillis() }
-    val todayEntries = remember(entries, startOfDay) {
-        entries.filter { it.timestamp >= startOfDay }
+    val now = remember { System.currentTimeMillis() }
+    var offset by rememberSaveable { mutableIntStateOf(0) }
+    val dayStart = remember(offset) { startOfDayMillis(offset, now) }
+    val dayEnd = dayStart + DAY_MILLIS
+
+    val dayEntries = remember(entries, dayStart) {
+        entries.filter { it.timestamp >= dayStart && it.timestamp < dayEnd }
     }
-    val todayNet = remember(todayEntries) { balancedKcal(todayEntries) }
-    val todayFluid = remember(todayEntries) { fluidMl(todayEntries) }
-    val todayCounts = remember(todayEntries) { todayEntries.groupingBy { it.name }.eachCount() }
+    val dayNet = remember(dayEntries) { balancedKcal(dayEntries) }
+    val dayFluid = remember(dayEntries) { fluidMl(dayEntries) }
+    val dayCounts = remember(dayEntries) { dayEntries.groupingBy { it.name }.eachCount() }
+    val lastOfDay = remember(dayEntries) { dayEntries.maxByOrNull { it.timestamp } }
 
     val context = LocalContext.current
+    val onLog: (Preset) -> Unit = { preset -> viewModel.logAt(preset, dayStart) }
     val undo: (Preset) -> Unit = { preset ->
-        viewModel.undoByName(preset.name)
+        viewModel.undoByName(preset.name, dayStart, dayEnd)
         Toast.makeText(context, "${preset.name} zurückgenommen", Toast.LENGTH_SHORT).show()
     }
 
@@ -69,37 +80,61 @@ fun HeuteScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { SummaryCard(netKcal = todayNet, fluidToday = todayFluid) }
-        entries.firstOrNull()?.let { last ->
+        item { DaySelector(offset = offset, onSelect = { offset = it }) }
+        item { SummaryCard(title = dayLabel(offset), netKcal = dayNet, fluidToday = dayFluid) }
+        lastOfDay?.let { last ->
             item { UndoCard(entry = last, onUndo = { viewModel.deleteEntry(last.id) }) }
         }
         item { LongPressHint() }
 
         item { SectionLabel("Essen") }
         items(presets.filter { it.type == EntryType.ESSEN }.chunked(2)) { row ->
-            PresetRow(row, todayCounts, viewModel::log, undo)
+            PresetRow(row, dayCounts, onLog, undo)
         }
 
         item { SectionLabel("Aktivität") }
         items(presets.filter { it.type == EntryType.AKTIVITAET }.chunked(2)) { row ->
-            PresetRow(row, todayCounts, viewModel::log, undo)
+            PresetRow(row, dayCounts, onLog, undo)
         }
 
         item { SectionLabel("Flüssigkeit", hint = "Ziel ${formatVolume(FLUID_GOAL_ML)}") }
         items(presets.filter { it.type == EntryType.FLUID }.chunked(2)) { row ->
-            PresetRow(row, todayCounts, viewModel::log, undo)
+            PresetRow(row, dayCounts, onLog, undo)
         }
 
         item { Spacer(Modifier.height(8.dp)) }
     }
 }
 
+private fun dayLabel(offset: Int): String = when (offset) {
+    0 -> "Heute"
+    1 -> "Gestern"
+    2 -> "Vorgestern"
+    else -> "vor $offset Tagen"
+}
+
 @Composable
-private fun SummaryCard(netKcal: Int, fluidToday: Int) {
+private fun DaySelector(offset: Int, onSelect: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        listOf("Heute", "Gestern", "Vorgestern", "vor 3 T.").forEachIndexed { i, label ->
+            FilterChip(
+                selected = offset == i,
+                onClick = { onSelect(i) },
+                label = { Text(label) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SummaryCard(title: String, netKcal: Int, fluidToday: Int) {
     val bonus = fluidBonusKcal(fluidToday)
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
-            Text("Heute", style = MaterialTheme.typography.labelLarge)
+            Text(title, style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(6.dp))
             Text(
                 text = formatKcal(netKcal),

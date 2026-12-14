@@ -66,9 +66,9 @@ class MotiRepository(
 
     suspend fun deleteEntry(id: Long) = log.deleteById(id)
 
-    /** Nimmt den jüngsten heutigen Eintrag mit diesem Namen zurück. */
-    suspend fun undoLatestByName(name: String, since: Long) {
-        log.latestIdByNameSince(name, since)?.let { log.deleteById(it) }
+    /** Nimmt den jüngsten Eintrag mit diesem Namen in [from, to) zurück. */
+    suspend fun undoLatestByName(name: String, from: Long, to: Long) {
+        log.latestIdByNameBetween(name, from, to)?.let { log.deleteById(it) }
     }
 
     suspend fun addWeight(kg: Double, at: Long = System.currentTimeMillis()) {

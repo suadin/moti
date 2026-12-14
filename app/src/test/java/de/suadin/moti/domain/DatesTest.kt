@@ -37,6 +37,15 @@ class DatesTest {
     }
 
     @Test
+    fun `startOfDayMillis verschiebt um tage`() {
+        val now = 1_800_000_000_000L
+        val today = startOfTodayMillis(now)
+        assertEquals(today, startOfDayMillis(0, now))
+        assertEquals(today - day, startOfDayMillis(1, now))
+        assertEquals(today - 3 * day, startOfDayMillis(3, now))
+    }
+
+    @Test
     fun `eintraege ausserhalb des fensters zaehlen nicht`() {
         val now = 1_800_000_000_000L
         val tooOld = startOfTodayMillis(now) - 10 * day

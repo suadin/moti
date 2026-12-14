@@ -84,6 +84,8 @@ Eintrag an.
 - **Heute:** Felder für Essen, Aktivität und Flüssigkeit. Ein Tipp trägt mit
   Zeitstempel ein. Die Zahl am Feld zeigt, wie oft du es heute schon getippt
   hast – so fallen Doppelklicks auf.
+- **Nachpflegen:** Über „Heute / Gestern / Vorgestern / vor 3 T." oben wechselst
+  du den Tag. Ein Tipp bucht dann auf den gewählten Tag.
 - **Rückgängig:** Der letzte Eintrag erscheint direkt unter der Tagesbilanz
   und lässt sich mit einem Tipp wieder löschen.
 - **Verlauf:** Saldo der letzten 7/30 Tage, kumulierter Verlauf als Graph,
