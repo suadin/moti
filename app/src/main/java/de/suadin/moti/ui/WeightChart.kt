@@ -1,14 +1,12 @@
 package de.suadin.moti.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -22,10 +20,10 @@ import java.util.Locale
 data class WeightSample(val day: Float, val kg: Float)
 
 /**
- * Gewichts-Graph mit Prognose:
- * - Y-Achse von [yMin] bis Start +5 kg, Start beim ersten Messwert.
- * - rote No-Go-Linie, grüne Ziellinien (stabil/ultimativ), Prognose in Lila.
- * - alle Referenzlinien solide.
+ * Gewichts-Graph mit Prognose (dunkler Hintergrund):
+ * - weiße, dicke Linie = tatsächliche Messwerte (weiße Punkte).
+ * - rote No-Go-Linie, grüne Ziele (78 kg solide, 83 kg gestrichelt).
+ * - zwei Prognoselinien: 7-Tage-Trend solide, 28-Tage-Trend gestrichelt.
  */
 @Composable
 fun WeightChart(
@@ -33,27 +31,32 @@ fun WeightChart(
     measured: List<WeightSample>,
     todayDay: Float,
     currentKg: Float,
-    forecast7: Float,
-    forecast28: Float,
+    trend7: Float,
+    trend28: Float,
     noGoKg: Float,
     stableGoalKg: Float,
     ultimateGoalKg: Float,
     yMin: Float,
     modifier: Modifier = Modifier,
 ) {
-    val lineColor = MaterialTheme.colorScheme.primary
-    val forecastColor = Color(0xFF7B61FF)
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
-    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val noGoColor = Color(0xFFD32F2F)
-    val goalColor = Color(0xFF2E7D32)
+    val background = Color(0xFF1E1E1E)
+    val gridColor = Color(0xFF3A3A3A)
+    val labelColor = Color(0xFFAAAAAA)
+    val measuredColor = Color.White
+    val noGoColor = Color(0xFFE53935)
+    val goalColor = Color(0xFF4CAF50)
+    val prognosisColor = Color(0xFFBB86FC)
+
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
 
     val yMax = startKg + 5f
     val xMax = (todayDay + 28f).coerceAtLeast(todayDay + 1f)
 
-    Canvas(modifier = modifier.fillMaxWidth().height(240.dp)) {
+    Canvas(modifier = modifier) {
+        // Dunkler Hintergrund
+        drawRect(color = background)
+
         val labelWidth = 42.dp.toPx()
         val plotLeft = labelWidth
         val plotRight = size.width - 4.dp.toPx()
@@ -79,12 +82,22 @@ fun WeightChart(
             )
         }
 
-        fun hLine(kg: Float, color: Color, width: Float) {
+        fun hLine(kg: Float, color: Color, width: Float, dashed: Boolean = false) {
             val y = yOf(kg)
-            drawLine(color, Offset(plotLeft, y), Offset(plotRight, y), width)
+            if (dashed) {
+                drawLine(
+                    color = color,
+                    start = Offset(plotLeft, y),
+                    end = Offset(plotRight, y),
+                    strokeWidth = width,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
+                )
+            } else {
+                drawLine(color, Offset(plotLeft, y), Offset(plotRight, y), width)
+            }
         }
 
-        // Gitterlinien
+        // Gitter
         hLine(yMax, gridColor, 1f)
         hLine(startKg, gridColor, 1f)
         hLine(yMin, gridColor, 1f)
@@ -92,16 +105,29 @@ fun WeightChart(
         yLabel(String.format(Locale.GERMANY, "%.0f", yMin), yOf(yMin))
 
         // No-Go (rot, solide)
-        hLine(noGoKg, noGoColor, 2f)
+        hLine(noGoKg, noGoColor, 3f)
         yLabel("100", yOf(noGoKg))
 
-        // Ziele (grün, solide)
-        hLine(stableGoalKg, goalColor, 1.5f)
-        yLabel("83", yOf(stableGoalKg))
-        hLine(ultimateGoalKg, goalColor, 1.5f)
+        // Ziele: 78 kg solide, 83 kg gestrichelt
+        hLine(ultimateGoalKg, goalColor, 3f, dashed = false)
         yLabel("78", yOf(ultimateGoalKg))
+        hLine(stableGoalKg, goalColor, 2f, dashed = true)
+        yLabel("83", yOf(stableGoalKg))
 
-        // Gemessene Gewichte als Linie + Punkte
+        // Prognose-Linien: 7-Tage-Trend solide, 28-Tage-Trend gestrichelt
+        fun prognosis(kgPerDay: Float, dashed: Boolean) {
+            val endKg = currentKg + kgPerDay * 28f
+            val path = Path().apply {
+                moveTo(xOf(todayDay), yOf(currentKg))
+                lineTo(xOf(todayDay + 28f), yOf(endKg))
+            }
+            val effect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(12f, 8f)) else null
+            drawPath(path, prognosisColor, style = Stroke(width = 3f, pathEffect = effect))
+        }
+        prognosis(trend7, dashed = false)
+        prognosis(trend28, dashed = true)
+
+        // Tatsächliche Messwerte: weiße, dicke Linie + weiße Punkte
         if (measured.size >= 2) {
             val path = Path()
             measured.forEachIndexed { index, sample ->
@@ -109,21 +135,11 @@ fun WeightChart(
                 val y = yOf(sample.kg)
                 if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            drawPath(path, lineColor, style = Stroke(width = 4f))
+            drawPath(path, measuredColor, style = Stroke(width = 7f))
         }
         measured.forEach { sample ->
-            drawCircle(lineColor, radius = 4.dp.toPx(), center = Offset(xOf(sample.day), yOf(sample.kg)))
+            drawCircle(measuredColor, radius = 5.dp.toPx(), center = Offset(xOf(sample.day), yOf(sample.kg)))
         }
-
-        // Prognose (lila, solide) von heute bis +7 und +28 Tage
-        val forecastPath = Path().apply {
-            moveTo(xOf(todayDay), yOf(currentKg))
-            lineTo(xOf(todayDay + 7f), yOf(forecast7))
-            lineTo(xOf(todayDay + 28f), yOf(forecast28))
-        }
-        drawPath(path = forecastPath, color = forecastColor, style = Stroke(width = 3f))
-        drawCircle(forecastColor, radius = 4.dp.toPx(), center = Offset(xOf(todayDay + 7f), yOf(forecast7)))
-        drawCircle(forecastColor, radius = 4.dp.toPx(), center = Offset(xOf(todayDay + 28f), yOf(forecast28)))
 
         // X-Achsen-Beschriftung
         xLabel("Start", xOf(0f))

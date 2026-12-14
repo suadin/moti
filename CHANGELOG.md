@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.8.2 – 14.12.2026
+
+- Graph: dunkler Hintergrund, weiße dicke Messlinie mit weißen Punkten.
+- Zwei Prognoselinien (7-Tage-Trend solide, 28-Tage-Trend gestrichelt).
+- 83 kg gestrichelt, 78 kg solide, 100 kg rot solide.
+- Im Querformat wird nur der Graph angezeigt.
+
 ## 0.8.1 – 14.12.2026
 
 - Graph: Y-Achse ab 75 kg, Ziele 83 kg (stabil) und 78 kg (ultimativ),

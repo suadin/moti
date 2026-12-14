@@ -76,7 +76,7 @@ class DatesTest {
             entry(yesterday, 2000, EntryType.ESSEN),
             entry(today, 1300, EntryType.ESSEN),
         )
-        assertEquals(-700.0 / 2.0 / 7000.0, dailyKgTrend(entries, now), 0.0001)
+        assertEquals(-700.0 / 2.0 / 7000.0, dailyKgTrend(entries, now, 7), 0.0001)
     }
 
     @Test

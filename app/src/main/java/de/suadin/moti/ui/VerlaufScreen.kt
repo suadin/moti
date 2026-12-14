@@ -2,6 +2,7 @@ package de.suadin.moti.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,10 +36,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import android.content.res.Configuration
 import de.suadin.moti.data.EntryType
 import de.suadin.moti.data.LogEntry
 import de.suadin.moti.data.RealWeight
@@ -79,9 +82,10 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val currentKg = remember(weights) { weights.lastOrNull()?.kg ?: startKg }
     val startTime = remember(weights, now) { weights.firstOrNull()?.timestamp ?: now }
     val todayDay = ((now - startTime).toFloat() / DAY_MILLIS).coerceAtLeast(0f)
-    val trend = remember(entries, now) { dailyKgTrend(entries, now) }
-    val forecast7 = currentKg + trend * 7
-    val forecast28 = currentKg + trend * 28
+    val trend7 = remember(entries, now) { dailyKgTrend(entries, now, 7) }
+    val trend28 = remember(entries, now) { dailyKgTrend(entries, now, 28) }
+    val forecast7 = currentKg + trend7 * 28
+    val forecast28 = currentKg + trend28 * 28
     val stableGoalKg = 83.0
     val ultimateGoalKg = 78.0
     val noGoKg = 100.0
@@ -90,50 +94,70 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
         weights.map { WeightSample(day = ((it.timestamp - startTime).toFloat() / DAY_MILLIS), kg = it.kg.toFloat()) }
     }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item { StatsCard(kg7 = kg7, net7 = net7, kg30 = kg30, net30 = net30) }
-        item {
-            PrognoseCard(
-                forecast7 = forecast7,
-                forecast28 = forecast28,
-                stableGoalKg = stableGoalKg,
-                ultimateGoalKg = ultimateGoalKg,
-            )
-        }
-        item {
-            WeightChartCard(
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    if (isLandscape) {
+        Box(modifier = modifier.fillMaxSize().padding(16.dp)) {
+            WeightChart(
                 startKg = startKg.toFloat(),
                 measured = measuredSamples,
                 todayDay = todayDay,
                 currentKg = currentKg.toFloat(),
-                forecast7 = forecast7.toFloat(),
-                forecast28 = forecast28.toFloat(),
+                trend7 = trend7.toFloat(),
+                trend28 = trend28.toFloat(),
                 noGoKg = noGoKg.toFloat(),
                 stableGoalKg = stableGoalKg.toFloat(),
                 ultimateGoalKg = ultimateGoalKg.toFloat(),
                 yMin = yMinKg.toFloat(),
+                modifier = Modifier.fillMaxSize(),
             )
         }
-        item { ComparisonCard(measured7, kg7, measured30, kg30) }
-        item {
-            WeightCard(
-                realKg = latestWeight?.kg,
-                onAdd = { showDialog = true },
-            )
-        }
-        item { SectionLabel("Letzte Einträge") }
-        if (recent.isEmpty()) {
-            item { EmptyHint() }
-        } else {
-            items(recent, key = { it.id }) { entry ->
-                EntryRow(entry, onDelete = { viewModel.deleteEntry(entry.id) })
+    } else {
+        LazyColumn(
+            modifier = modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { StatsCard(kg7 = kg7, net7 = net7, kg30 = kg30, net30 = net30) }
+            item {
+                PrognoseCard(
+                    forecast7 = forecast7,
+                    forecast28 = forecast28,
+                    stableGoalKg = stableGoalKg,
+                    ultimateGoalKg = ultimateGoalKg,
+                )
             }
+            item {
+                WeightChartCard(
+                    startKg = startKg.toFloat(),
+                    measured = measuredSamples,
+                    todayDay = todayDay,
+                    currentKg = currentKg.toFloat(),
+                    trend7 = trend7.toFloat(),
+                    trend28 = trend28.toFloat(),
+                    noGoKg = noGoKg.toFloat(),
+                    stableGoalKg = stableGoalKg.toFloat(),
+                    ultimateGoalKg = ultimateGoalKg.toFloat(),
+                    yMin = yMinKg.toFloat(),
+                )
+            }
+            item { ComparisonCard(measured7, kg7, measured30, kg30) }
+            item {
+                WeightCard(
+                    realKg = latestWeight?.kg,
+                    onAdd = { showDialog = true },
+                )
+            }
+            item { SectionLabel("Letzte Einträge") }
+            if (recent.isEmpty()) {
+                item { EmptyHint() }
+            } else {
+                items(recent, key = { it.id }) { entry ->
+                    EntryRow(entry, onDelete = { viewModel.deleteEntry(entry.id) })
+                }
+            }
+            item { Spacer(Modifier.height(8.dp)) }
         }
-        item { Spacer(Modifier.height(8.dp)) }
     }
 
     if (showDialog) {
@@ -213,7 +237,7 @@ private fun PrognoseCard(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = "Prognose: ${formatRealKg(forecast7)} in 7 Tagen · ${formatRealKg(forecast28)} in 28 Tagen",
+                text = "Prognose in 28 Tagen: ${formatRealKg(forecast7)} (7-Tage-Trend) · ${formatRealKg(forecast28)} (28-Tage-Trend)",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
@@ -231,8 +255,8 @@ private fun WeightChartCard(
     measured: List<WeightSample>,
     todayDay: Float,
     currentKg: Float,
-    forecast7: Float,
-    forecast28: Float,
+    trend7: Float,
+    trend28: Float,
     noGoKg: Float,
     stableGoalKg: Float,
     ultimateGoalKg: Float,
@@ -243,7 +267,7 @@ private fun WeightChartCard(
             Text("Gewicht & Prognose", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "rot = No-Go · grün = Ziel · lila = Prognose",
+                text = "weiß = gemessen · rot = No-Go · grün = Ziel · lila = Prognose",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -253,12 +277,13 @@ private fun WeightChartCard(
                 measured = measured,
                 todayDay = todayDay,
                 currentKg = currentKg,
-                forecast7 = forecast7,
-                forecast28 = forecast28,
+                trend7 = trend7,
+                trend28 = trend28,
                 noGoKg = noGoKg,
                 stableGoalKg = stableGoalKg,
                 ultimateGoalKg = ultimateGoalKg,
                 yMin = yMin,
+                modifier = Modifier.fillMaxWidth().height(240.dp),
             )
         }
     }

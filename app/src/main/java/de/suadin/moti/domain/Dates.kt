@@ -79,13 +79,17 @@ fun cumulativeSustainableKg(
 
 /**
  * Prognose-Rate: durchschnittliche nachhaltige kg-Änderung pro aktivem Tag
- * (Tage mit Einträgen). Leere Tage werden nicht als Defizit gewertet.
+ * über die letzten [windowDays] Tage (Tage mit Einträgen). Leere Tage werden
+ * nicht als Defizit gewertet.
  */
 fun dailyKgTrend(
     entries: List<LogEntry>,
     now: Long = System.currentTimeMillis(),
+    windowDays: Int,
 ): Double {
+    val windowStart = startOfTodayMillis(now) - (windowDays - 1L) * DAY_MS
     val activeDays = entries
+        .filter { it.timestamp >= windowStart }
         .groupBy { startOfTodayMillis(it.timestamp) }
         .values
         .filter { it.isNotEmpty() }
