@@ -68,6 +68,18 @@ class DatesTest {
     }
 
     @Test
+    fun `taeglicher trend nur aktive tage`() {
+        val now = 1_800_000_000_000L
+        val today = startOfTodayMillis(now) + 1_000L
+        val yesterday = today - day
+        val entries = listOf(
+            entry(yesterday, 2000, EntryType.ESSEN),
+            entry(today, 1300, EntryType.ESSEN),
+        )
+        assertEquals(-700.0 / 2.0 / 7000.0, dailyKgTrend(entries, now), 0.0001)
+    }
+
+    @Test
     fun `fluessigkeitsbonus summiert sich pro tag`() {
         val now = 1_800_000_000_000L
         val today = startOfTodayMillis(now) + 1_000L

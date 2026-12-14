@@ -77,6 +77,25 @@ fun cumulativeSustainableKg(
     }
 }
 
+/**
+ * Prognose-Rate: durchschnittliche nachhaltige kg-Änderung pro aktivem Tag
+ * (Tage mit Einträgen). Leere Tage werden nicht als Defizit gewertet.
+ */
+fun dailyKgTrend(
+    entries: List<LogEntry>,
+    now: Long = System.currentTimeMillis(),
+): Double {
+    val activeDays = entries
+        .groupBy { startOfTodayMillis(it.timestamp) }
+        .values
+        .filter { it.isNotEmpty() }
+    if (activeDays.isEmpty()) return 0.0
+    val totalKcal = activeDays.sumOf { dayEntries ->
+        netKcal(dayEntries) - fluidBonusKcal(fluidMl(dayEntries)) - DAILY_TARGET_KCAL
+    }
+    return totalKcal / activeDays.size / KCAL_PER_KG
+}
+
 /** Flüssigkeitsbonus summiert über die letzten [days] Tage. */
 fun fluidBonusOverDays(
     entries: List<LogEntry>,

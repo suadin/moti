@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.8.0 – 14.12.2026
+
+- Gewichts-Graph mit Prognose: startet beim ersten Messwert (98 kg),
+  +5 kg Puffer, rote No-Go-Linie bei 100 kg.
+- Ziele: −1 kg in 7 Tagen, −3 kg in 28 Tagen.
+- Prognose der nächsten 7/28 Tage aus dem aktuellen Tages-Trend.
+
 ## 0.7.3 – 14.12.2026
 
 - Verlauf zeigt Kilos statt kcal als Hauptwert (7/30 Tage).

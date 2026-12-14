@@ -43,11 +43,12 @@ import de.suadin.moti.data.EntryType
 import de.suadin.moti.data.LogEntry
 import de.suadin.moti.data.RealWeight
 import de.suadin.moti.domain.balancedKcal
-import de.suadin.moti.domain.cumulativeSustainableKg
+import de.suadin.moti.domain.dailyKgTrend
 import de.suadin.moti.domain.formatKg
 import de.suadin.moti.domain.formatVolume
 import de.suadin.moti.domain.signedKcal
 import de.suadin.moti.domain.sustainableKgVsTarget
+import de.suadin.moti.domain.DAY_MILLIS
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -69,10 +70,24 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     }
     val kg7 = remember(net7) { sustainableKgVsTarget(net7, 7) }
     val kg30 = remember(net30) { sustainableKgVsTarget(net30, 30) }
-    val cumulativeKg = remember(entries, now) { cumulativeSustainableKg(entries, days = 30, now = now) }
     val measured7 = remember(weights, now) { measuredChange(weights, now, 7) }
     val measured30 = remember(weights, now) { measuredChange(weights, now, 30) }
     val recent = remember(entries) { entries.take(20) }
+
+    // Gewichts-Graph: Start beim ersten Messwert, Prognose nach 7/28 Tagen.
+    val startKg = remember(weights) { weights.firstOrNull()?.kg ?: 98.0 }
+    val currentKg = remember(weights) { weights.lastOrNull()?.kg ?: startKg }
+    val startTime = remember(weights, now) { weights.firstOrNull()?.timestamp ?: now }
+    val todayDay = ((now - startTime).toFloat() / DAY_MILLIS).coerceAtLeast(0f)
+    val trend = remember(entries, now) { dailyKgTrend(entries, now) }
+    val forecast7 = currentKg + trend * 7
+    val forecast28 = currentKg + trend * 28
+    val target7Kg = startKg - 1.0
+    val target28Kg = startKg - 3.0
+    val noGoKg = 100.0
+    val measuredSamples = remember(weights, startTime) {
+        weights.map { WeightSample(day = ((it.timestamp - startTime).toFloat() / DAY_MILLIS), kg = it.kg.toFloat()) }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -80,7 +95,25 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { StatsCard(kg7 = kg7, net7 = net7, kg30 = kg30, net30 = net30) }
-        item { ChartCard(cumulativeKg) }
+        item {
+            PrognoseCard(
+                target7Kg = target7Kg, forecast7 = forecast7,
+                target28Kg = target28Kg, forecast28 = forecast28,
+            )
+        }
+        item {
+            WeightChartCard(
+                startKg = startKg.toFloat(),
+                measured = measuredSamples,
+                todayDay = todayDay,
+                currentKg = currentKg.toFloat(),
+                forecast7 = forecast7.toFloat(),
+                forecast28 = forecast28.toFloat(),
+                target7Kg = target7Kg.toFloat(),
+                target28Kg = target28Kg.toFloat(),
+                noGoKg = noGoKg.toFloat(),
+            )
+        }
         item { ComparisonCard(measured7, kg7, measured30, kg30) }
         item {
             WeightCard(
@@ -162,23 +195,65 @@ private fun kgColor(kg: Double): Color = when {
 }
 
 @Composable
-private fun ChartCard(cumulativeKg: List<Double>) {
+private fun PrognoseCard(
+    target7Kg: Double,
+    forecast7: Double,
+    target28Kg: Double,
+    forecast28: Double,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Ziele & Prognose", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = "7 Tage:  Ziel ${formatRealKg(target7Kg)}  ·  Prognose ${formatRealKg(forecast7)}",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = "28 Tage: Ziel ${formatRealKg(target28Kg)}  ·  Prognose ${formatRealKg(forecast28)}",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = "No-Go-Grenze: 100,0 kg",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeightChartCard(
+    startKg: Float,
+    measured: List<WeightSample>,
+    todayDay: Float,
+    currentKg: Float,
+    forecast7: Float,
+    forecast28: Float,
+    target7Kg: Float,
+    target28Kg: Float,
+    noGoKg: Float,
+) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text("Nachhaltige Kilos, 30 Tage", style = MaterialTheme.typography.titleMedium)
+            Text("Gewicht & Prognose", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Kumuliert · relativ zum Tagesziel",
+                text = "Start ${formatRealKg(startKg.toDouble())} · rot = No-Go, grün = Ziel, lila = Prognose",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
-            ProgressChart(values = cumulativeKg.map { it.toFloat() }, unit = " kg")
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("vor 30 Tagen", style = MaterialTheme.typography.labelSmall)
-                Text("heute", style = MaterialTheme.typography.labelSmall)
-            }
+            WeightChart(
+                startKg = startKg,
+                measured = measured,
+                todayDay = todayDay,
+                currentKg = currentKg,
+                forecast7 = forecast7,
+                forecast28 = forecast28,
+                target7Kg = target7Kg,
+                target28Kg = target28Kg,
+                noGoKg = noGoKg,
+            )
         }
     }
 }
