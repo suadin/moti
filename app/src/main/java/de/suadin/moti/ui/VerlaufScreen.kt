@@ -107,7 +107,7 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
                 day = it.day,
                 kg = it.kg.toFloat(),
                 dateMillis = startDay + it.dayIndex * DAY_MILLIS,
-                measured = false,
+                measured = it.day == 0f,
             )
         }
     }
