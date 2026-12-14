@@ -87,7 +87,8 @@ data class CalculatedWeight(
 /**
  * Berechnetes Gewicht je Tag seit [startTimestamp], startend beim Messwert [startKg].
  * Liefert den Ankerpunkt (Messwert), je einen Punkt am Tageswechsel und den
- * aktuellen Stand von heute. An Tagen ohne Einträge bleibt die Linie flach.
+ * aktuellen Stand von heute. Die Punkte liegen auf ganzen Tagen, damit jeder
+ * Tag den gleichen Abstand im Graphen bekommt. Leere Tage bleiben flach.
  */
 fun calculatedWeightSeries(
     entries: List<LogEntry>,
@@ -104,15 +105,12 @@ fun calculatedWeightSeries(
         if (dayEntries.isEmpty()) return 0.0
         return (netKcal(dayEntries) - fluidBonusKcal(fluidMl(dayEntries)) - DAILY_TARGET_KCAL) / KCAL_PER_KG
     }
-    fun dayPosition(millis: Long): Float =
-        ((millis - startTimestamp).toFloat() / DAY_MS).coerceAtLeast(0f)
 
     val points = mutableListOf(CalculatedWeight(day = 0f, kg = startKg, dayIndex = 0))
     var weight = startKg
     for (i in 0 until dayCount) {
         weight += change(startDay + i * DAY_MS)
-        val millis = if (i < dayCount - 1) startDay + (i + 1) * DAY_MS else now
-        points += CalculatedWeight(day = dayPosition(millis), kg = weight, dayIndex = i)
+        points += CalculatedWeight(day = (i + 1).toFloat(), kg = weight, dayIndex = i)
     }
     return points
 }

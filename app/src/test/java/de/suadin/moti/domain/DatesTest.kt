@@ -93,6 +93,9 @@ class DatesTest {
         assertEquals(98.0, series[0].kg, 0.0001) // Anker: Messwert
         assertEquals(98.1, series[1].kg, 0.0001) // hoch, Ende gestern
         assertEquals(98.0, series[2].kg, 0.0001) // runter, heute
+        assertEquals(0f, series[0].day, 0.0001f) // gleicher Tagesabstand
+        assertEquals(1f, series[1].day, 0.0001f)
+        assertEquals(2f, series[2].day, 0.0001f)
         assertEquals(0, series[0].dayIndex)
         assertEquals(0, series[1].dayIndex)
         assertEquals(1, series[2].dayIndex)

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.8.7 – 14.12.2026
+
+- Tagesabstände im Verlauf gleichmäßig: jeder Tag bekommt ein gleich breites
+  Segment, der erste Tag wird nicht mehr gestaucht.
+
 ## 0.8.6 – 14.12.2026
 
 - Prognose im Graph klarer: 7-Tage-Trend 7 Tage solide, 28-Tage-Trend

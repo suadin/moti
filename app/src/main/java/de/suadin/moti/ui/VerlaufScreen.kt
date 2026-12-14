@@ -83,17 +83,17 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
     val startKg = remember(weights) { weights.firstOrNull()?.kg ?: 98.0 }
     val currentKg = remember(weights) { weights.lastOrNull()?.kg ?: startKg }
     val startTime = remember(weights, now) { weights.firstOrNull()?.timestamp ?: now }
-    val todayDay = ((now - startTime).toFloat() / DAY_MILLIS).coerceAtLeast(0f)
+    val startDay = remember(startTime) { startOfTodayMillis(startTime) }
     val trend7 = remember(entries, now) { dailyKgTrend(entries, now, 7) }
     val trend28 = remember(entries, now) { dailyKgTrend(entries, now, 28) }
     val stableGoalKg = 83.0
     val ultimateGoalKg = 78.0
     val noGoKg = 100.0
     val yMinKg = 75.0
-    val measuredSamples = remember(weights, startTime) {
+    val measuredSamples = remember(weights, startDay) {
         weights.map {
             WeightSample(
-                day = ((it.timestamp - startTime).toFloat() / DAY_MILLIS),
+                day = ((startOfTodayMillis(it.timestamp) - startDay).toFloat() / DAY_MILLIS),
                 kg = it.kg.toFloat(),
                 dateMillis = it.timestamp,
                 measured = true,
@@ -101,7 +101,6 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
         }
     }
     val calculatedSamples = remember(entries, weights, now) {
-        val startDay = startOfTodayMillis(startTime)
         calculatedWeightSeries(entries, startKg, startTime, now).map {
             WeightSample(
                 day = it.day,
@@ -111,6 +110,7 @@ fun VerlaufScreen(viewModel: MotiViewModel, modifier: Modifier = Modifier) {
             )
         }
     }
+    val todayDay = calculatedSamples.lastOrNull()?.day ?: 0f
     // Prognose beginnt dort, wo die weiße Tageslinie heute endet.
     val chartKg = calculatedSamples.lastOrNull()?.kg?.toDouble() ?: currentKg
     val forecast7 = chartKg + trend7 * 7
